@@ -9,6 +9,7 @@ import {
   Sparkles,
   User,
   Users,
+  FileText,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -42,6 +43,12 @@ const navItems = [
     icon: Users,
     label: 'Customers',
     tooltip: 'Customers',
+  },
+  {
+    href: '/dashboard/invoices',
+    icon: FileText,
+    label: 'Invoices',
+    tooltip: 'Invoices',
   },
   {
     href: '/dashboard/ai-inspections',

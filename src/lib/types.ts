@@ -1,4 +1,5 @@
 
+
 export type Vehicle = {
   id: string;
   make: string;
@@ -94,4 +95,36 @@ export type AgreementPricing = {
   insuranceAmount?: number;
 };
 
+export type Invoice = {
+  id: string;
+  companyId: string;
+  branchId: string;
+  customerId: string;
+  invoiceDate: string; // ISO String
+  dueDate: string; // ISO String
+  totalAmount: number;
+  status: 'Draft' | 'Sent' | 'Paid' | 'Overdue' | 'Void';
+  rentalAgreementId: string;
+  customerName?: string; // Denormalized
+  customerEmail?: string; // Denormalized
+};
+
+export type InvoiceItem = {
+  id: string;
+  invoiceId: string;
+  description: string;
+  amount: number;
+  quantity: number;
+  total: number;
+};
+
+export type Payment = {
+  id: string;
+  invoiceId: string;
+  customerId: string;
+  paymentDate: string; // ISO String
+  paymentMethod: 'Credit Card' | 'Bank Transfer' | 'Cash' | 'Other';
+  amount: number;
+  reference?: string;
+};
     
