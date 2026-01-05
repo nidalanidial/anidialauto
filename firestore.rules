@@ -154,10 +154,7 @@ service cloud.firestore {
      * @principle Provides flexible read/write access to authenticated members within their company's data silo for rapid prototyping.
      */
     match /companies/{companyId}/{collection}/{docId} {
-      allow get, list: if canAccessCompanyResource(companyId);
-      allow create: if canAccessCompanyResource(companyId) && isCreatingCompanyData(companyId);
-      allow update: if canAccessCompanyResource(companyId) && isExistingDoc() && isCompanyIdImmutable();
-      allow delete: if canAccessCompanyResource(companyId) && isExistingDoc();
+      allow read, write: if canAccessCompanyResource(companyId);
     }
     
     /**
@@ -168,10 +165,7 @@ service cloud.firestore {
      * @principle Provides flexible read/write access to authenticated members within their company's data silo for rapid prototyping.
      */
     match /companies/{companyId}/{parentCollection}/{parentId}/{collection}/{docId} {
-      allow get, list: if canAccessCompanyResource(companyId);
-      allow create: if canAccessCompanyResource(companyId) && isCreatingCompanyData(companyId);
-      allow update: if canAccessCompanyResource(companyId) && isExistingDoc() && isCompanyIdImmutable();
-      allow delete: if canAccessCompanyResource(companyId) && isExistingDoc();
+      allow read, write: if canAccessCompanyResource(companyId);
     }
     
     /**
@@ -182,10 +176,7 @@ service cloud.firestore {
      * @principle Provides flexible read/write access to authenticated members within their company's data silo for rapid prototyping.
      */
     match /companies/{companyId}/{grandParentCollection}/{grandParentId}/{parentCollection}/{parentId}/{collection}/{docId} {
-      allow get, list: if canAccessCompanyResource(companyId);
-      allow create: if canAccessCompanyResource(companyId); // Deeper nesting makes ID validation complex; relying on path security.
-      allow update: if canAccessCompanyResource(companyId) && isExistingDoc();
-      allow delete: if canAccessCompanyResource(companyId) && isExistingDoc();
+      allow read, write: if canAccessCompanyResource(companyId);
     }
     
     //================================================================================
@@ -202,7 +193,7 @@ service cloud.firestore {
      */
     match /roles/{roleId} {
       allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
+      allow write: if false;
     }
 
     /**
@@ -214,7 +205,7 @@ service cloud.firestore {
      */
     match /permissions/{permissionId} {
       allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
+      allow write: if false;
     }
 
     /**
@@ -226,7 +217,7 @@ service cloud.firestore {
      */
     match /role_permissions/{rolePermissionId} {
       allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
+      allow write: if false;
     }
 
     /**
@@ -238,7 +229,9 @@ service cloud.firestore {
      */
     match /vehicle_types/{vehicleTypeId} {
       allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
+      allow write: if false;
     }
   }
 }
+
+    
