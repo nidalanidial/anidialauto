@@ -12,11 +12,15 @@ export type Vehicle = {
 
 export type Reservation = {
   id: string;
-  customerName: string;
-  vehicle: string;
-  startDate: Date;
-  endDate: Date;
+  customerId: string;
+  customerName?: string; // Optional: denormalized for display
+  vehicleId: string;
+  vehicle?: string; // Optional: denormalized for display
+  startDate: string; // ISO String
+  endDate: string; // ISO String
   status: 'Confirmed' | 'Active' | 'Completed' | 'Cancelled';
+  companyId: string;
+  branchId: string;
 };
 
 export type Customer = {

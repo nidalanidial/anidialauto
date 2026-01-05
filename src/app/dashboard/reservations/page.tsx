@@ -1,9 +1,12 @@
-import { MoreHorizontal } from 'lucide-react';
+'use client';
+
+import { MoreHorizontal, PlusCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -23,19 +26,59 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
-import { reservations } from '@/lib/mock-data';
+import Link from 'next/link';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { Reservation } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 
 export default function ReservationsPage() {
+  const firestore = useFirestore();
+
+  // IMPORTANT: MOCK DATA - Replace with actual companyId and branchId from session
+  const companyId = 'acme-company-123';
+  const branchId = 'main-branch-456';
+
+  const reservationsRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(
+      collection(firestore, `companies/${companyId}/branches/${branchId}/reservations`),
+      orderBy('startDate', 'desc')
+    );
+  }, [firestore, companyId, branchId]);
+
+  const { data: reservationsData, isLoading } = useCollection<Reservation>(reservationsRef);
+
+  const getStatusBadge = (status: Reservation['status']) => {
+    switch (status) {
+      case 'Active':
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300 hover:bg-blue-100/80';
+      case 'Confirmed':
+        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300 hover:bg-yellow-100/80';
+      case 'Completed':
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-100/80';
+      case 'Cancelled':
+        return 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300 hover:bg-red-100/80';
+      default:
+        return 'bg-secondary text-secondary-foreground';
+    }
+  };
+
   return (
     <div>
       <PageHeader
         title="Reservations"
         description="Manage all vehicle reservations."
       >
-        <Button>Create Reservation</Button>
+        {/* This link will be implemented in a future step */}
+        <Button disabled>Create Reservation</Button>
       </PageHeader>
       <Card>
+         <CardHeader>
+          <CardTitle>Upcoming & Recent Reservations</CardTitle>
+          <CardDescription>A list of all reservations for your branch.</CardDescription>
+        </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
@@ -51,49 +94,46 @@ export default function ReservationsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {reservations.map((reservation) => (
+              {isLoading && Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                  <TableCell><Skeleton className="h-5 w-40" /></TableCell>
+                  <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                  <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-28" /></TableCell>
+                  <TableCell className="hidden md:table-cell"><Skeleton className="h-5 w-28" /></TableCell>
+                  <TableCell><Skeleton className="h-8 w-8" /></TableCell>
+                </TableRow>
+              ))}
+              {!isLoading && reservationsData?.map((reservation) => (
                 <TableRow key={reservation.id}>
                   <TableCell className="font-medium">
-                    {reservation.customerName}
+                    {reservation.customerName || 'N/A'}
                   </TableCell>
-                  <TableCell>{reservation.vehicle}</TableCell>
+                  <TableCell>{reservation.vehicle || 'N/A'}</TableCell>
                   <TableCell>
-                    <Badge variant={
-                      reservation.status === 'Completed' ? 'secondary' :
-                      reservation.status === 'Active' ? 'default' :
-                      reservation.status === 'Confirmed' ? 'outline' : 'destructive'
-                    }
-                    className={
-                        reservation.status === 'Active' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300' :
-                        reservation.status === 'Confirmed' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300' :
-                        reservation.status === 'Completed' ? 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300' :
-                        'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'
-                    }
-                    >{reservation.status}</Badge>
+                    <Badge variant="outline" className={getStatusBadge(reservation.status)}>
+                      {reservation.status}
+                    </Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {format(reservation.startDate, 'PPP')}
+                    {format(new Date(reservation.startDate), 'PPP')}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {format(reservation.endDate, 'PPP')}
+                    {format(new Date(reservation.endDate), 'PPP')}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button
-                          aria-haspopup="true"
-                          size="icon"
-                          variant="ghost"
-                        >
+                        <Button aria-haspopup="true" size="icon" variant="ghost">
                           <MoreHorizontal className="h-4 w-4" />
                           <span className="sr-only">Toggle menu</span>
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
-                        <DropdownMenuItem>Cancel</DropdownMenuItem>
+                        <DropdownMenuItem disabled>Edit</DropdownMenuItem>
+                        <DropdownMenuItem disabled>View Details</DropdownMenuItem>
+                        <DropdownMenuItem disabled>Cancel</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -101,6 +141,11 @@ export default function ReservationsPage() {
               ))}
             </TableBody>
           </Table>
+          {!isLoading && !reservationsData?.length && (
+            <div className="text-center p-8 text-muted-foreground">
+              No reservations found.
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
