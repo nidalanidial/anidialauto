@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "v1",
+      "description": "Black sedan",
+      "imageUrl": "https://images.unsplash.com/photo-1648396418755-6da68302adc9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzZWRhbiUyMGNhcnxlbnwwfHx8fDE3Njc2NDQyNTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sedan car"
+    },
+    {
+      "id": "v2",
+      "description": "White SUV",
+      "imageUrl": "https://images.unsplash.com/photo-1618353482480-61ca5a9a7879?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzdXYlMjBjYXJ8ZW58MHx8fHwxNzY3NjI1MzU4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "suv car"
+    },
+    {
+      "id": "v3",
+      "description": "Red sports car",
+      "imageUrl": "https://images.unsplash.com/photo-1579508542697-bb18e7d9aeaa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzcG9ydHMlMjBjYXJ8ZW58MHx8fHwxNzY3NTU1MDE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sports car"
+    },
+    {
+      "id": "v4",
+      "description": "Gray minivan",
+      "imageUrl": "https://images.unsplash.com/photo-1664915841539-1f324ce229fd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtaW5pdmFuJTIwY2FyfGVufDB8fHx8MTc2NzY0NTkyMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "minivan car"
+    },
+    {
+      "id": "v5",
+      "description": "Blue pickup truck",
+      "imageUrl": "https://images.unsplash.com/photo-1559416523-140ddc3d238c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxwaWNrdXAlMjB0cnVja3xlbnwwfHx8fDE3Njc2NDQyNTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pickup truck"
+    },
+    {
+      "id": "v6",
+      "description": "Silver convertible",
+      "imageUrl": "https://images.unsplash.com/photo-1759187875416-5c652c2e89f2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjb252ZXJ0aWJsZSUyMGNhcnxlbnwwfHx8fDE3Njc1NTEzMTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "convertible car"
+    }
+  ]
 }
