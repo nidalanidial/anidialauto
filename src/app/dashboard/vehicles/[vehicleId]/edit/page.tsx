@@ -1,28 +1,30 @@
+
 'use client';
 
 import { PageHeader } from '@/components/page-header';
 import { VehicleForm } from '../../_components/vehicle-form';
 import { updateVehicleAction } from '../../actions';
 import { useFormState } from 'react-dom';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirebase, useDoc } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Vehicle } from '@/lib/types';
+import { useMemo } from 'react';
 
 export default function EditVehiclePage({
   params,
 }: {
   params: { vehicleId: string };
 }) {
-  const firestore = useFirestore();
+  const { firestore } = useFirebase();
   const { vehicleId } = params;
 
   // IMPORTANT: MOCK DATA - Replace with actual companyId and branchId
-  const companyId = 'acme-company-123';
-  const branchId = 'main-branch-456';
+  const companyId = 'demo-company';
+  const branchId = 'demo-branch';
 
-  const vehicleRef = useMemoFirebase(() => {
+  const vehicleRef = useMemo(() => {
     if (!firestore || !vehicleId) return null;
     return doc(
       firestore,

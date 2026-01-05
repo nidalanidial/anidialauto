@@ -1,7 +1,8 @@
+
 'use client';
 
 import { PageHeader } from '@/components/page-header';
-import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirebase, useDoc, useCollection } from '@/firebase';
 import { doc, collection, query } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -12,34 +13,35 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Printer } from 'lucide-react';
+import { useMemo } from 'react';
 
 export default function InvoiceDetailsPage({
   params,
 }: {
   params: { invoiceId: string };
 }) {
-  const firestore = useFirestore();
+  const { firestore } = useFirebase();
   const { invoiceId } = params;
 
   // IMPORTANT: MOCK DATA - Replace with actual companyId and branchId
-  const companyId = 'acme-company-123';
-  const branchId = 'main-branch-456';
+  const companyId = 'demo-company';
+  const branchId = 'demo-branch';
 
-  const invoiceRef = useMemoFirebase(() => {
+  const invoiceRef = useMemo(() => {
     if (!firestore || !invoiceId) return null;
     return doc(firestore, `companies/${companyId}/branches/${branchId}/invoices`, invoiceId);
   }, [firestore, companyId, branchId, invoiceId]);
 
   const { data: invoice, isLoading: isInvoiceLoading } = useDoc<Invoice>(invoiceRef);
 
-  const itemsRef = useMemoFirebase(() => {
+  const itemsRef = useMemo(() => {
     if (!invoiceRef) return null;
     return collection(invoiceRef, 'invoice_items');
   }, [invoiceRef]);
 
   const { data: items, isLoading: areItemsLoading } = useCollection<InvoiceItem>(itemsRef);
   
-  const customerRef = useMemoFirebase(() => {
+  const customerRef = useMemo(() => {
     if (!firestore || !invoice?.customerId) return null;
     return doc(firestore, `companies/${companyId}/customers`, invoice.customerId);
   }, [firestore, companyId, invoice?.customerId]);
@@ -97,7 +99,7 @@ export default function InvoiceDetailsPage({
 
   return (
     <div>
-        <PageHeader title={`Invoice #${invoice.id}`} description={`Generated on ${format(new Date(invoice.invoiceDate), 'PPP')}`}>
+        <PageHeader title={`Invoice #${invoice.id.substring(0,8)}`} description={`Generated on ${format(new Date(invoice.invoiceDate), 'PPP')}`}>
             <Button variant="outline" disabled><Printer className="mr-2"/> Print / PDF</Button>
         </PageHeader>
       
@@ -114,8 +116,8 @@ export default function InvoiceDetailsPage({
                 <div className="grid gap-1">
                     <h3 className="font-semibold">From</h3>
                     <p className="text-sm text-muted-foreground">
-                        FleetFlow Inc.<br/>
-                        123 Rental Ave.<br/>
+                        Demo Rental Company<br/>
+                        123 Main St<br/>
                         Anytown, USA
                     </p>
                 </div>

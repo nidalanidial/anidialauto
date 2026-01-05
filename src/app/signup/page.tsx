@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -15,15 +16,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth, useFirestore, useUser, setDocumentNonBlocking } from '@/firebase';
+import { useAuth, useFirebase, setDocumentNonBlocking } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import { FirebaseError } from 'firebase/app';
 
 export default function SignUpPage() {
-  const auth = useAuth();
-  const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
+  const { auth, firestore } = useFirebase();
+  const { user, isLoading: isUserLoading } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -58,8 +58,8 @@ export default function SignUpPage() {
       const newUser = userCredential.user;
 
       // IMPORTANT: MOCK DATA - Replace with actual logic to get company/branch
-      const companyId = 'acme-company-123';
-      const branchId = 'main-branch-456';
+      const companyId = 'demo-company';
+      const branchId = 'demo-branch';
       
       const userProfile = {
         id: newUser.uid,
@@ -74,7 +74,7 @@ export default function SignUpPage() {
 
       // Create user profile document in Firestore
       const userDocRef = doc(firestore, `companies/${companyId}/branches/${branchId}/users`, newUser.uid);
-      setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
+      await setDoc(userDocRef, userProfile);
 
       toast({ title: 'Sign Up Successful', description: "Welcome! Your account has been created." });
       router.push('/dashboard');

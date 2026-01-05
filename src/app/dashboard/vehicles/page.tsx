@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -27,25 +28,24 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
-import { vehicles } from '@/lib/mock-data';
 import Link from 'next/link';
 import {
-  useFirestore,
+  useFirebase,
   useCollection,
-  useMemoFirebase,
 } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import type { Vehicle } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useMemo } from 'react';
 
 export default function VehiclesPage() {
-  const firestore = useFirestore();
+  const { firestore } = useFirebase();
 
   // IMPORTANT: MOCK DATA - Replace with actual companyId and branchId
-  const companyId = 'acme-company-123';
-  const branchId = 'main-branch-456';
+  const companyId = 'demo-company';
+  const branchId = 'demo-branch';
 
-  const vehiclesRef = useMemoFirebase(() => {
+  const vehiclesRef = useMemo(() => {
     if (!firestore) return null;
     return collection(
       firestore,

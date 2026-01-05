@@ -28,20 +28,21 @@ import {
 } from '@/components/ui/table';
 import { PageHeader } from '@/components/page-header';
 import Link from 'next/link';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirebase, useCollection } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import type { Invoice } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
+import { useMemo } from 'react';
 
 export default function InvoicesPage() {
-  const firestore = useFirestore();
+  const { firestore } = useFirebase();
 
   // IMPORTANT: MOCK DATA - Replace with actual companyId and branchId from session
-  const companyId = 'acme-company-123';
-  const branchId = 'main-branch-456';
+  const companyId = 'demo-company';
+  const branchId = 'demo-branch';
 
-  const invoicesRef = useMemoFirebase(() => {
+  const invoicesRef = useMemo(() => {
     if (!firestore) return null;
     return query(
       collection(firestore, `companies/${companyId}/branches/${branchId}/invoices`),

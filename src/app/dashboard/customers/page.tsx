@@ -29,21 +29,21 @@ import {
 import { PageHeader } from '@/components/page-header';
 import Link from 'next/link';
 import {
-  useFirestore,
+  useFirebase,
   useCollection,
-  useMemoFirebase,
 } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, query, where, getDocs, writeBatch } from 'firebase/firestore';
 import type { Customer } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useMemo } from 'react';
 
 export default function CustomersPage() {
-  const firestore = useFirestore();
+  const { firestore } = useFirebase();
 
   // IMPORTANT: MOCK DATA - Replace with actual companyId from session/auth
-  const companyId = 'acme-company-123';
+  const companyId = 'demo-company';
 
-  const customersRef = useMemoFirebase(() => {
+  const customersRef = useMemo(() => {
     if (!firestore) return null;
     return collection(
       firestore,

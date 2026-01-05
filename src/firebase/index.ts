@@ -1,3 +1,4 @@
+
 'use client';
 
 // This file can serve as a barrel file for client-side Firebase utilities.
@@ -10,7 +11,6 @@ export { FirebaseProvider, AuthProvider, useFirebase, useAuth } from './provider
 // We can also re-export other client-side utilities if we create them.
 export * from './firestore/use-collection';
 export * from './firestore/use-doc';
-export * from './non-blocking-updates';
 export * from './errors';
 export * from './error-emitter';
 

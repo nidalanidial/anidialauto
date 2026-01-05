@@ -1,20 +1,22 @@
+
 'use client';
 
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useAuth, useFirebase, useDoc } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useMemo } from 'react';
 
 export default function ProfilePage() {
-  const { user, isUserLoading } = useUser();
-  const firestore = useFirestore();
+  const { user, isLoading: isUserLoading } = useAuth();
+  const { firestore } = useFirebase();
 
   // IMPORTANT: MOCK DATA - Replace with actual companyId and branchId
-  const companyId = 'acme-company-123';
-  const branchId = 'main-branch-456';
+  const companyId = 'demo-company';
+  const branchId = 'demo-branch';
 
-  const userProfileRef = useMemoFirebase(() => {
+  const userProfileRef = useMemo(() => {
     if (!firestore || !user) return null;
     // This path should match your Firestore structure
     return doc(firestore, `companies/${companyId}/branches/${branchId}/users`, user.uid);

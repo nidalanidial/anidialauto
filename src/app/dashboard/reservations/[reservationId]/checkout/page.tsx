@@ -14,43 +14,44 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PageHeader } from '@/components/page-header';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirebase, useDoc } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { Reservation, Vehicle, Customer } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { checkoutAction } from './actions';
 import { SubmitButton } from './submit-button';
 import Link from 'next/link';
+import { useMemo } from 'react';
 
 export default function CheckoutPage({
   params,
 }: {
   params: { reservationId: string };
 }) {
-  const firestore = useFirestore();
+  const { firestore } = useFirebase();
   const { reservationId } = params;
   
   const [state, formAction] = useFormState(checkoutAction, { message: '', errors: {} });
 
   // IMPORTANT: MOCK DATA - Replace with actual companyId and branchId from session
-  const companyId = 'acme-company-123';
-  const branchId = 'main-branch-456';
+  const companyId = 'demo-company';
+  const branchId = 'demo-branch';
 
-  const reservationRef = useMemoFirebase(() => {
+  const reservationRef = useMemo(() => {
     if (!firestore || !reservationId) return null;
     return doc(firestore, `companies/${companyId}/branches/${branchId}/reservations`, reservationId);
   }, [firestore, companyId, branchId, reservationId]);
 
   const { data: reservation, isLoading: isReservationLoading } = useDoc<Reservation>(reservationRef);
   
-  const vehicleRef = useMemoFirebase(() => {
+  const vehicleRef = useMemo(() => {
     if (!firestore || !reservation?.vehicleId) return null;
     return doc(firestore, `companies/${companyId}/branches/${branchId}/vehicles`, reservation.vehicleId);
   }, [firestore, companyId, branchId, reservation?.vehicleId]);
 
   const { data: vehicle, isLoading: isVehicleLoading } = useDoc<Vehicle>(vehicleRef);
 
-  const customerRef = useMemoFirebase(() => {
+  const customerRef = useMemo(() => {
     if (!firestore || !reservation?.customerId) return null;
     return doc(firestore, `companies/${companyId}/customers`, reservation.customerId);
   }, [firestore, companyId, reservation?.customerId]);

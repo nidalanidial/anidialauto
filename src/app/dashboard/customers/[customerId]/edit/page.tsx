@@ -5,24 +5,25 @@ import { PageHeader } from '@/components/page-header';
 import { CustomerForm } from '../../_components/customer-form';
 import { updateCustomerAction } from '../../actions';
 import { useFormState } from 'react-dom';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirebase, useDoc } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Customer } from '@/lib/types';
+import { useMemo } from 'react';
 
 export default function EditCustomerPage({
   params,
 }: {
   params: { customerId: string };
 }) {
-  const firestore = useFirestore();
+  const { firestore } = useFirebase();
   const { customerId } = params;
 
   // IMPORTANT: MOCK DATA - Replace with actual companyId from session/auth
-  const companyId = 'acme-company-123';
+  const companyId = 'demo-company';
 
-  const customerRef = useMemoFirebase(() => {
+  const customerRef = useMemo(() => {
     if (!firestore || !customerId) return null;
     return doc(firestore, `companies/${companyId}/customers`, customerId);
   }, [firestore, companyId, customerId]);
