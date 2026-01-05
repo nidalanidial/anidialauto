@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { ClientProviders } from '@/components/client-providers';
+import { AuthProvider, FirebaseProvider } from '@/firebase/provider';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'FleetFlow',
@@ -23,7 +24,12 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <ClientProviders>{children}</ClientProviders>
+        <FirebaseProvider>
+          <AuthProvider>
+            {children}
+            <Toaster />
+          </AuthProvider>
+        </FirebaseProvider>
       </body>
     </html>
   );

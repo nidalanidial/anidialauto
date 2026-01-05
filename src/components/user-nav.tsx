@@ -12,13 +12,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useFirebase } from '@/firebase/provider';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 
 export function UserNav() {
-  const auth = useAuth();
-  const { user } = useUser();
+  const { auth } = useFirebase();
+  const { user } = useAuth();
   const router = useRouter();
 
   const handleLogout = async () => {
