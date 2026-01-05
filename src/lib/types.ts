@@ -196,4 +196,29 @@ export type Vendor = {
     address?: string;
     serviceType: string;
 };
+
+export type AuditLog = {
+    id: string;
+    companyId: string;
+    userId: string;
+    userDisplayName: string;
+    action: string;
+    entity: string;
+    entityId: string;
+    timestamp: string; // ISO String
+    details?: Record<string, any>;
+};
+
+export type Notification = {
+    id: string;
+    companyId: string;
+    userId?: string; // Can be for a specific user or company-wide
+    title: string;
+    message: string;
+    type: 'reminder' | 'alert' | 'info';
+    entity?: string;
+    entityId?: string;
+    isRead: boolean;
+    createdAt: string; // ISO String
+};
     

@@ -1048,6 +1048,43 @@
             "vendorId": { "type": "string", "description": "Reference to the preferred Vendor for this part." }
         },
         "required": ["id", "branchId", "partNumber", "name", "quantity", "unitCost"]
+    },
+    "AuditLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AuditLog",
+      "type": "object",
+      "description": "Records an action taken by a user.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the log entry." },
+        "companyId": { "type": "string", "description": "The company where the action occurred." },
+        "userId": { "type": "string", "description": "The user who performed the action." },
+        "userDisplayName": { "type": "string", "description": "The name of the user for easy display." },
+        "action": { "type": "string", "description": "The type of action performed (e.g., 'create_reservation', 'update_vehicle_status')." },
+        "entity": { "type": "string", "description": "The type of entity affected (e.g., 'Reservation', 'Vehicle')." },
+        "entityId": { "type": "string", "description": "The ID of the entity that was affected." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "When the action occurred." },
+        "details": { "type": "object", "description": "A snapshot of the data that was changed." }
+      },
+      "required": ["id", "companyId", "userId", "action", "entity", "entityId", "timestamp"]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification for a user or a company.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the notification." },
+        "companyId": { "type": "string", "description": "The company this notification belongs to." },
+        "userId": { "type": "string", "description": "Optional user ID if the notification is user-specific." },
+        "title": { "type": "string", "description": "The title of the notification." },
+        "message": { "type": "string", "description": "The main content of the notification." },
+        "type": { "type": "string", "enum": ["reminder", "alert", "info"], "description": "The type of notification." },
+        "entity": { "type": "string", "description": "Optional entity type this notification relates to (e.g., 'Reservation')." },
+        "entityId": { "type": "string", "description": "Optional entity ID this notification relates to." },
+        "isRead": { "type": "boolean", "description": "Whether the notification has been read." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the notification was created." }
+      },
+      "required": ["id", "companyId", "title", "message", "type", "isRead", "createdAt"]
     }
   },
   "auth": {
@@ -1596,6 +1633,30 @@
           "params": [
             { "name": "companyId", "description": "Unique identifier for the company." },
             { "name": "reminderId", "description": "Unique identifier for the reminder." }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/audit_logs/{logId}",
+        "definition": {
+          "entityName": "AuditLog",
+          "schema": { "$ref": "#/backend/entities/AuditLog" },
+          "description": "Stores audit log entries for a company.",
+          "params": [
+            { "name": "companyId", "description": "Unique identifier for the company." },
+            { "name": "logId", "description": "Unique identifier for the log entry." }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": { "$ref": "#/backend/entities/Notification" },
+          "description": "Stores notifications for a company.",
+          "params": [
+            { "name": "companyId", "description": "Unique identifier for the company." },
+            { "name": "notificationId", "description": "Unique identifier for the notification." }
           ]
         }
       }

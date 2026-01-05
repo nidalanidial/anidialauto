@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -110,6 +111,26 @@ service cloud.firestore {
       allow create: if isCompanyAdmin(companyId) && isCreatingCompanyData(companyId);
       allow update: if isCompanyAdmin(companyId) && isExistingDoc() && isCompanyIdImmutable();
       allow delete: if false;
+
+        /**
+         * @description Audit logs are append-only and readable by company members.
+         * They can only be created by a backend process.
+         */
+        match /audit_logs/{logId} {
+            allow read: if isCompanyMember(companyId);
+            allow write: if false; // Creation should be handled by Cloud Functions
+        }
+
+        /**
+         * @description Notifications can be read and updated (e.g., marked as read) by company members.
+         * Creation should be handled by a backend process.
+         */
+        match /notifications/{notificationId} {
+            allow get, list: if isCompanyMember(companyId);
+            allow create: if false; // Creation should be handled by Cloud Functions
+            allow update: if isCompanyMember(companyId) && request.resource.data.isRead == true && resource.data.isRead == false; // Allow only marking as read
+            allow delete: if isCompanyMember(companyId);
+        }
     }
 
     /**
