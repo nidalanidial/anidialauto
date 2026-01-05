@@ -1,3 +1,4 @@
+
 export type Vehicle = {
   id: string;
   make: string;
@@ -8,6 +9,7 @@ export type Vehicle = {
   status: 'available' | 'reserved' | 'rented' | 'maintenance' | 'out_of_service';
   imageUrl: string;
   imageHint: string;
+  mileage: number;
 };
 
 export type Reservation = {
@@ -21,6 +23,7 @@ export type Reservation = {
   status: 'Confirmed' | 'Active' | 'Completed' | 'Cancelled';
   companyId: string;
   branchId: string;
+  rentalAgreementId?: string;
 };
 
 export type Customer = {
@@ -55,3 +58,40 @@ export type Rental = {
   month: string;
   value: number;
 };
+
+export type RentalAgreement = {
+  id: string;
+  companyId: string;
+  branchId: string;
+  customerId: string;
+  vehicleId: string;
+  startDate: string;
+  endDate: string;
+  agreementDate: string;
+  termsAndConditions: string;
+  totalAmount: number;
+  discountAmount?: number;
+  taxAmount?: number;
+  checkoutAt?: string;
+  checkoutOdometerKm: number;
+  checkoutFuelLevel: number;
+  checkinActualAt?: string;
+  checkinOdometerKm?: number;
+  checkinFuelLevel?: number;
+};
+
+export type AgreementPricing = {
+  id: string;
+  rentalAgreementId: string;
+  rateName: string;
+  rateAmount: number;
+  quantity: number;
+  totalAmount: number;
+  dailyRate?: number;
+  extraKmRate?: number;
+  includedKmPerDay?: number;
+  depositAmount?: number;
+  insuranceAmount?: number;
+};
+
+    

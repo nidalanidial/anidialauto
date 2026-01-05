@@ -1,3 +1,4 @@
+
 'use client';
 
 import { MoreHorizontal, PlusCircle } from 'lucide-react';
@@ -131,6 +132,14 @@ export default function ReservationsPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        {reservation.status === 'Confirmed' && (
+                          <DropdownMenuItem asChild>
+                             <Link href={`/dashboard/reservations/${reservation.id}/checkout`}>Hand-off</Link>
+                          </DropdownMenuItem>
+                        )}
+                        {reservation.status === 'Active' && (
+                           <DropdownMenuItem disabled>Check-in</DropdownMenuItem>
+                        )}
                         <DropdownMenuItem disabled>Edit</DropdownMenuItem>
                         <DropdownMenuItem disabled>View Details</DropdownMenuItem>
                         <DropdownMenuItem disabled>Cancel</DropdownMenuItem>
@@ -151,3 +160,5 @@ export default function ReservationsPage() {
     </div>
   );
 }
+
+    

@@ -453,8 +453,7 @@
         "customerId",
         "vehicleId",
         "startDate",
-        "endDate",
-        "rentalAgreementId"
+        "endDate"
       ]
     },
     "RentalAgreement": {
@@ -513,6 +512,32 @@
         "taxAmount": {
           "type": "number",
           "description": "The tax amount charged for the rental."
+        },
+        "checkoutAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the vehicle was checked out."
+        },
+        "checkoutOdometerKm": {
+          "type": "number",
+          "description": "Odometer reading at checkout in kilometers."
+        },
+        "checkoutFuelLevel": {
+          "type": "number",
+          "description": "Fuel level at checkout (e.g., percentage from 0 to 100)."
+        },
+        "checkinActualAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the vehicle was actually checked in."
+        },
+        "checkinOdometerKm": {
+          "type": "number",
+          "description": "Odometer reading at check-in in kilometers."
+        },
+        "checkinFuelLevel": {
+          "type": "number",
+          "description": "Fuel level at check-in (e.g., percentage from 0 to 100)."
         }
       },
       "required": [
@@ -557,6 +582,26 @@
         "totalAmount": {
           "type": "number",
           "description": "The total amount for this pricing detail."
+        },
+        "dailyRate": {
+          "type": "number",
+          "description": "The daily rental rate."
+        },
+        "extraKmRate": {
+          "type": "number",
+          "description": "The rate charged per kilometer over the included limit."
+        },
+        "includedKmPerDay": {
+          "type": "number",
+          "description": "The number of kilometers included per day in the rental rate."
+        },
+        "depositAmount": {
+          "type": "number",
+          "description": "The security deposit amount."
+        },
+        "insuranceAmount": {
+          "type": "number",
+          "description": "The amount for insurance coverage."
         }
       },
       "required": [
@@ -1369,3 +1414,5 @@
     "reasoning": "The Firestore data structure is designed to support a multi-tenant SaaS application (FleetFlow) for vehicle rental management. The design prioritizes authorization independence, clarity, and scalability.  Authorization independence is achieved by denormalizing companyId and branchId into subcollections, eliminating the need for `get()` calls in security rules, and supporting atomic operations.\n\nStructural segregation is implemented by storing different data types in separate collections (e.g., companies, branches, users, vehicles, reservations) to maintain a homogeneous security posture within each collection. This approach simplifies security rules and improves query performance.\n\nAccess modeling follows consistent patterns: user-owned data is stored in hierarchical paths (e.g., /companies/{companyId}/branches/{branchId}/users/{userId}), and collaborative data utilizes membership maps where appropriate. Global roles are managed using dedicated collections.\n\nThis design explicitly avoids hierarchical authorization dependencies and directly addresses the QAPs (Rules are Not Filters) principle by employing structural segregation and consistent access modeling. By segregating data into collections with distinct security requirements, it ensures secure `list` operations.  Authorization is based solely on `request.auth.uid` and data present in the document.\n\nDocument IDs are generated using UUIDs to ensure uniqueness and prevent collisions.  Timestamps are automatically generated and managed by Firestore."
   }
 }
+
+    
