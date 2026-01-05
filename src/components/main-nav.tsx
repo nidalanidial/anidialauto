@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Sparkles,
   User,
+  Users,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -35,6 +36,12 @@ const navItems = [
     icon: CalendarDays,
     label: 'Reservations',
     tooltip: 'Reservations',
+  },
+  {
+    href: '/dashboard/customers',
+    icon: Users,
+    label: 'Customers',
+    tooltip: 'Customers',
   },
   {
     href: '/dashboard/ai-inspections',

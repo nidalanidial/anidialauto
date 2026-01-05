@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Company": {
@@ -328,38 +329,76 @@
           "type": "string",
           "description": "Reference to Company. (Relationship: Company 1:N Customer)"
         },
-        "firstName": {
+        "fullname": {
           "type": "string",
-          "description": "The first name of the customer."
+          "description": "The full name of the customer."
         },
-        "lastName": {
+        "phone": {
           "type": "string",
-          "description": "The last name of the customer."
+          "description": "The phone number of the customer."
         },
         "email": {
           "type": "string",
           "description": "The email address of the customer.",
           "format": "email"
         },
-        "phone": {
-          "type": "string",
-          "description": "The phone number of the customer."
-        },
         "address": {
           "type": "string",
           "description": "The address of the customer."
         },
+        "city": {
+          "type": "string",
+          "description": "The city of the customer."
+        },
+        "idType": {
+          "type": "string",
+          "description": "The type of identification document (e.g., National ID, Passport)."
+        },
+        "idNumber": {
+          "type": "string",
+          "description": "The identification document number."
+        },
         "driverLicenseNumber": {
           "type": "string",
           "description": "The customer's driver's license number."
+        },
+        "driverLicenseExpiry": {
+          "type": "string",
+          "format": "date",
+          "description": "The expiry date of the driver's license."
+        },
+        "driverLicenseIssueDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The issue date of the driver's license."
+        },
+        "blacklistStatus": {
+          "type": "string",
+          "enum": [
+            "none",
+            "blocked"
+          ],
+          "description": "Indicates if the customer is on the blacklist."
+        },
+        "blacklistReason": {
+          "type": "string",
+          "description": "The reason for being on the blacklist."
+        },
+        "rating": {
+          "type": "number",
+          "description": "A rating for the customer, from 1 to 5."
+        },
+        "notes": {
+          "type": "string",
+          "description": "General notes about the customer."
         }
       },
       "required": [
         "id",
         "companyId",
-        "firstName",
-        "lastName",
-        "email"
+        "fullname",
+        "email",
+        "phone"
       ]
     },
     "Reservation": {
