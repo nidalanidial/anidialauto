@@ -5,7 +5,7 @@ export type Vehicle = {
   year: number;
   vin: string;
   licensePlate: string;
-  status: 'Available' | 'Rented' | 'In Maintenance';
+  status: 'available' | 'reserved' | 'rented' | 'maintenance' | 'out_of_service';
   imageUrl: string;
   imageHint: string;
 };

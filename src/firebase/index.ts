@@ -4,6 +4,7 @@ import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore'
+import { getFirestore as getFirestoreServer } from 'firebase/firestore/lite';
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
@@ -39,6 +40,16 @@ export function getSdks(firebaseApp: FirebaseApp) {
     firestore: getFirestore(firebaseApp)
   };
 }
+
+function createServerFirestore() {
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    return getFirestoreServer(app);
+}
+
+export const server = {
+    firestore: createServerFirestore()
+};
+
 
 export * from './provider';
 export * from './client-provider';
