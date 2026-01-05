@@ -178,6 +178,18 @@ service cloud.firestore {
     match /companies/{companyId}/{grandParentCollection}/{grandParentId}/{parentCollection}/{parentId}/{collection}/{docId} {
       allow read, write: if canAccessCompanyResource(companyId);
     }
+
+     /**
+     * @description Extends the generic company data rule to the deepest subcollections for maintenance.
+     * @path (examples) .../work_orders/{woId}/items/{itemId}
+     * @allow (create) An authenticated member of company 'acme' can create a new work order item.
+     * @deny (get) An authenticated member of company 'baker' CANNOT read any data from company 'acme'.
+     * @principle Provides flexible read/write access for all company members for rapid prototyping.
+     */
+    match /companies/{companyId}/{collection1}/{id1}/{collection2}/{id2}/{collection3}/{id3} {
+        allow read, write: if canAccessCompanyResource(companyId);
+    }
+
     
     //================================================================================
     // Global Read-Only Collections
@@ -231,7 +243,23 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       allow write: if false;
     }
+
+    /**
+     * @description Maintenance plans and their tasks are global templates, readable by any
+     * authenticated user but not writable by clients.
+     * @path /maintenance_plans/{planId}
+     * @allow (get) Any signed-in user can read a maintenance plan template.
+     * @deny (create) No client can create new global maintenance plans.
+     * @principle Protects core application data from modification by clients.
+     */
+    match /maintenance_plans/{planId} {
+      allow get, list: if isSignedIn();
+      allow write: if false;
+
+      match /tasks/{taskId} {
+        allow get, list: if isSignedIn();
+        allow write: if false;
+      }
+    }
   }
 }
-
-    

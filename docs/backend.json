@@ -300,7 +300,8 @@
         },
         "status": {
           "type": "string",
-          "description": "The current status of the vehicle (e.g., 'Available', 'In Repair', 'Rented')."
+          "enum": ["available", "reserved", "rented", "maintenance", "out_of_service"],
+          "description": "The current status of the vehicle."
         }
       },
       "required": [
@@ -439,11 +440,12 @@
         },
         "status": {
           "type": "string",
-          "description": "The status of the reservation (e.g., 'Confirmed', 'Cancelled', 'Completed')."
+          "enum": ["Confirmed", "Active", "Completed", "Cancelled"],
+          "description": "The status of the reservation."
         },
         "rentalAgreementId": {
           "type": "string",
-          "description": "Reference to RentalAgreement. (Relationship: RentalAgreement 1:N Reservation)"
+          "description": "Reference to RentalAgreement. (Relationship: RentalAgreement 1:1 Reservation)"
         }
       },
       "required": [
@@ -831,11 +833,12 @@
         },
         "status": {
           "type": "string",
+          "enum": ["Draft", "Sent", "Paid", "Overdue", "Void"],
           "description": "The status of the invoice (e.g., 'Unpaid', 'Paid', 'Overdue')."
         },
         "rentalAgreementId": {
           "type": "string",
-          "description": "Reference to RentalAgreement. (Relationship: RentalAgreement 1:N Invoice)"
+          "description": "Reference to RentalAgreement. (Relationship: RentalAgreement 1:1 Invoice)"
         }
       },
       "required": [
@@ -914,11 +917,16 @@
         },
         "paymentMethod": {
           "type": "string",
+          "enum": ["Credit Card", "Bank Transfer", "Cash", "Other"],
           "description": "The method of payment (e.g., 'Credit Card', 'Cash', 'Check')."
         },
         "amount": {
           "type": "number",
           "description": "The amount of the payment."
+        },
+        "reference": {
+            "type": "string",
+            "description": "A reference number for the payment (e.g., transaction ID)."
         }
       },
       "required": [
@@ -936,15 +944,110 @@
       "type": "object",
       "description": "Represents a vendor who provides services or parts.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Vendor entity."
+        "id": { "type": "string", "description": "Unique identifier for the Vendor entity." },
+        "companyId": { "type": "string", "description": "Reference to Company. (Relationship: Company 1:N Vendor)" },
+        "name": { "type": "string", "description": "The name of the vendor." },
+        "contactPerson": { "type": "string", "description": "The primary contact person at the vendor." },
+        "phone": { "type": "string", "description": "The vendor's phone number." },
+        "email": { "type": "string", "description": "The vendor's email address.", "format": "email" },
+        "address": { "type": "string", "description": "The vendor's physical address." },
+        "serviceType": { "type": "string", "description": "The type of service or parts provided (e.g., 'Mechanical', 'Body Shop', 'Tires')." }
+      },
+      "required": ["id", "companyId", "name", "serviceType"]
+    },
+    "MaintenancePlan": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "MaintenancePlan",
+        "type": "object",
+        "description": "Defines a template for recurring maintenance for a specific vehicle type.",
+        "properties": {
+            "id": { "type": "string", "description": "Unique identifier for the MaintenancePlan." },
+            "name": { "type": "string", "description": "Name of the maintenance plan (e.g., 'Sedan Basic Maintenance')." },
+            "description": { "type": "string", "description": "A detailed description of the plan." },
+            "vehicleTypeId": { "type": "string", "description": "Reference to VehicleType this plan applies to." }
         },
-        "companyId": {
-          "type": "string",
-          "description": "Reference to Company. (Relationship: Company 1:"
-        }
-      }
+        "required": ["id", "name", "vehicleTypeId"]
+    },
+    "MaintenanceTask": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "MaintenanceTask",
+        "type": "object",
+        "description": "A specific, individual maintenance task that can be part of a plan or a one-off job.",
+        "properties": {
+            "id": { "type": "string", "description": "Unique identifier for the MaintenanceTask." },
+            "maintenancePlanId": { "type": "string", "description": "Optional reference to a MaintenancePlan." },
+            "name": { "type": "string", "description": "Name of the task (e.g., 'Oil Change', 'Tire Rotation')." },
+            "description": { "type": "string", "description": "Details about what the task involves." },
+            "intervalKm": { "type": "number", "description": "Recommended interval in kilometers for this task." },
+            "intervalDays": { "type": "number", "description": "Recommended interval in days for this task." }
+        },
+        "required": ["id", "name"]
+    },
+    "ServiceReminder": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "ServiceReminder",
+        "type": "object",
+        "description": "A reminder for a specific vehicle that a maintenance task is due.",
+        "properties": {
+            "id": { "type": "string", "description": "Unique identifier for the ServiceReminder." },
+            "vehicleId": { "type": "string", "description": "Reference to the Vehicle that needs service." },
+            "maintenanceTaskId": { "type": "string", "description": "Reference to the MaintenanceTask that is due." },
+            "dueDate": { "type": "string", "format": "date", "description": "The date the service is due." },
+            "dueKm": { "type": "number", "description": "The mileage at which the service is due." },
+            "status": { "type": "string", "enum": ["pending", "completed", "overdue"], "description": "The status of the reminder." }
+        },
+        "required": ["id", "vehicleId", "maintenanceTaskId", "status"]
+    },
+    "WorkOrder": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "WorkOrder",
+        "type": "object",
+        "description": "Represents a work order for vehicle maintenance.",
+        "properties": {
+            "id": { "type": "string", "description": "Unique identifier for the WorkOrder." },
+            "vehicleId": { "type": "string", "description": "Reference to the Vehicle being serviced." },
+            "branchId": { "type": "string", "description": "The branch where the work is being done." },
+            "vendorId": { "type": "string", "description": "Optional reference to an external Vendor." },
+            "status": { "type": "string", "enum": ["open", "in_progress", "completed", "cancelled"], "description": "The current status of the work order." },
+            "issueDate": { "type": "string", "format": "date", "description": "The date the work order was issued." },
+            "completionDate": { "type": "string", "format": "date", "description": "The date the work was completed." },
+            "totalCost": { "type": "number", "description": "The total cost of the work order, calculated from items." }
+        },
+        "required": ["id", "vehicleId", "branchId", "status", "issueDate"]
+    },
+    "WorkOrderItem": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "WorkOrderItem",
+        "type": "object",
+        "description": "A line item within a work order, which can be a task or a part.",
+        "properties": {
+            "id": { "type": "string", "description": "Unique identifier for the WorkOrderItem." },
+            "workOrderId": { "type": "string", "description": "Reference to the WorkOrder." },
+            "maintenanceTaskId": { "type": "string", "description": "Reference to a standard MaintenanceTask, if applicable." },
+            "partId": { "type": "string", "description": "Reference to a PartInventory item, if applicable." },
+            "description": { "type": "string", "description": "A description of the work done or part used." },
+            "quantity": { "type": "number", "description": "The quantity of parts or hours of labor." },
+            "unitCost": { "type": "number", "description": "The cost per unit." },
+            "totalCost": { "type": "number", "description": "The total cost for this line item." }
+        },
+        "required": ["id", "workOrderId", "description", "quantity", "unitCost", "totalCost"]
+    },
+    "PartInventory": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "PartInventory",
+        "type": "object",
+        "description": "Represents a spare part in the inventory of a branch.",
+        "properties": {
+            "id": { "type": "string", "description": "Unique identifier for the PartInventory item." },
+            "branchId": { "type": "string", "description": "The branch where the part is located." },
+            "partNumber": { "type": "string", "description": "The manufacturer's part number." },
+            "name": { "type": "string", "description": "A descriptive name for the part." },
+            "description": { "type": "string", "description": "More details about the part." },
+            "quantity": { "type": "number", "description": "The quantity on hand." },
+            "unitCost": { "type": "number", "description": "The cost of a single unit." },
+            "vendorId": { "type": "string", "description": "Reference to the preferred Vendor for this part." }
+        },
+        "required": ["id", "branchId", "partNumber", "name", "quantity", "unitCost"]
     }
   },
   "auth": {
@@ -1420,6 +1523,79 @@
               "name": "vendorId",
               "description": "Unique identifier for the vendor."
             }
+          ]
+        }
+      },
+       {
+        "path": "maintenance_plans/{planId}",
+        "definition": {
+          "entityName": "MaintenancePlan",
+          "schema": { "$ref": "#/backend/entities/MaintenancePlan" },
+          "description": "Stores maintenance plan templates. These are global.",
+          "params": [{ "name": "planId", "description": "Unique identifier for the maintenance plan." }]
+        }
+      },
+      {
+        "path": "maintenance_plans/{planId}/tasks/{taskId}",
+        "definition": {
+          "entityName": "MaintenanceTask",
+          "schema": { "$ref": "#/backend/entities/MaintenanceTask" },
+          "description": "Stores tasks within a maintenance plan.",
+          "params": [
+            { "name": "planId", "description": "Unique identifier for the maintenance plan." },
+            { "name": "taskId", "description": "Unique identifier for the task." }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/work_orders/{workOrderId}",
+        "definition": {
+          "entityName": "WorkOrder",
+          "schema": { "$ref": "#/backend/entities/WorkOrder" },
+          "description": "Stores work orders for a specific branch.",
+          "params": [
+            { "name": "companyId", "description": "Unique identifier for the company." },
+            { "name": "branchId", "description": "Unique identifier for the branch." },
+            { "name": "workOrderId", "description": "Unique identifier for the work order." }
+          ]
+        }
+      },
+       {
+        "path": "companies/{companyId}/branches/{branchId}/work_orders/{workOrderId}/items/{itemId}",
+        "definition": {
+          "entityName": "WorkOrderItem",
+          "schema": { "$ref": "#/backend/entities/WorkOrderItem" },
+          "description": "Stores items within a work order.",
+          "params": [
+            { "name": "companyId", "description": "Unique identifier for the company." },
+            { "name": "branchId", "description": "Unique identifier for the branch." },
+            { "name": "workOrderId", "description": "Unique identifier for the work order." },
+            { "name": "itemId", "description": "Unique identifier for the work order item." }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/parts_inventory/{partId}",
+        "definition": {
+          "entityName": "PartInventory",
+          "schema": { "$ref": "#/backend/entities/PartInventory" },
+          "description": "Stores parts inventory for a specific branch.",
+          "params": [
+            { "name": "companyId", "description": "Unique identifier for the company." },
+            { "name": "branchId", "description": "Unique identifier for the branch." },
+            { "name": "partId", "description": "Unique identifier for the part." }
+          ]
+        }
+      },
+       {
+        "path": "companies/{companyId}/service_reminders/{reminderId}",
+        "definition": {
+          "entityName": "ServiceReminder",
+          "schema": { "$ref": "#/backend/entities/ServiceReminder" },
+          "description": "Stores service reminders for vehicles within a company.",
+          "params": [
+            { "name": "companyId", "description": "Unique identifier for the company." },
+            { "name": "reminderId", "description": "Unique identifier for the reminder." }
           ]
         }
       }

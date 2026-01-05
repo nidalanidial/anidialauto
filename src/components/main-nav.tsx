@@ -10,6 +10,7 @@ import {
   User,
   Users,
   FileText,
+  Wrench,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -49,6 +50,12 @@ const navItems = [
     icon: FileText,
     label: 'Invoices',
     tooltip: 'Invoices',
+  },
+  {
+    href: '/dashboard/maintenance',
+    icon: Wrench,
+    label: 'Maintenance',
+    tooltip: 'Maintenance',
   },
   {
     href: '/dashboard/ai-inspections',

@@ -127,4 +127,73 @@ export type Payment = {
   amount: number;
   reference?: string;
 };
+
+export type MaintenancePlan = {
+    id: string;
+    name: string;
+    description: string;
+    vehicleTypeId: string;
+};
+
+export type MaintenanceTask = {
+    id: string;
+    maintenancePlanId: string;
+    name: string;
+    description: string;
+    intervalKm?: number;
+    intervalDays?: number;
+};
+
+export type ServiceReminder = {
+    id: string;
+    vehicleId: string;
+    maintenanceTaskId: string;
+    dueDate?: string; // ISO Date
+    dueKm?: number;
+    status: 'pending' | 'completed' | 'overdue';
+};
+
+export type WorkOrder = {
+    id: string;
+    vehicleId: string;
+    branchId: string;
+    vendorId?: string;
+    status: 'open' | 'in_progress' | 'completed' | 'cancelled';
+    issueDate: string; // ISO Date
+    completionDate?: string; // ISO Date
+    totalCost: number;
+};
+
+export type WorkOrderItem = {
+    id: string;
+    workOrderId: string;
+    maintenanceTaskId?: string;
+    partId?: string;
+    description: string;
+    quantity: number;
+    unitCost: number;
+    totalCost: number;
+};
+
+export type PartInventory = {
+    id: string;
+    branchId: string;
+    partNumber: string;
+    name: string;
+    description: string;
+    quantity: number;
+    unitCost: number;
+    vendorId?: string;
+};
+
+export type Vendor = {
+    id: string;
+    companyId: string;
+    name: string;
+    contactPerson?: string;
+    phone?: string;
+    email?: string;
+    address?: string;
+    serviceType: string;
+};
     
