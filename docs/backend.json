@@ -1,0 +1,1332 @@
+{
+  "entities": {
+    "Company": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Company",
+      "type": "object",
+      "description": "Represents a company in the FleetFlow system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Company entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the company."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the company."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The contact email address for the company.",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "The contact phone number for the company."
+        },
+        "website": {
+          "type": "string",
+          "description": "The company's website URL.",
+          "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the company was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Branch": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Branch",
+      "type": "object",
+      "description": "Represents a branch location for a company.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Branch entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Branch)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the branch."
+        },
+        "address": {
+          "type": "string",
+          "description": "The address of the branch."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The phone number of the branch."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the branch.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "name"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the FleetFlow system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N User)"
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Reference to Branch. (Relationship: Branch 1:N User)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The phone number of the user."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates whether the user account is active."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Role": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Role",
+      "type": "object",
+      "description": "Represents a role within the FleetFlow system, defining a set of permissions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Role entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the role (e.g., 'Administrator', 'Manager')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the role and its purpose."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Permission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Permission",
+      "type": "object",
+      "description": "Represents a specific permission within the FleetFlow system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Permission entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the permission (e.g., 'create_vehicle', 'view_reservations')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what the permission allows."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "UserRole": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserRole",
+      "type": "object",
+      "description": "Represents the assignment of a role to a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserRole entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserRole)"
+        },
+        "roleId": {
+          "type": "string",
+          "description": "Reference to Role. (Relationship: Role 1:N UserRole)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "roleId"
+      ]
+    },
+    "RolePermission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RolePermission",
+      "type": "object",
+      "description": "Represents the assignment of a permission to a role.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RolePermission entity."
+        },
+        "roleId": {
+          "type": "string",
+          "description": "Reference to Role. (Relationship: Role 1:N RolePermission)"
+        },
+        "permissionId": {
+          "type": "string",
+          "description": "Reference to Permission. (Relationship: Permission 1:N RolePermission)"
+        }
+      },
+      "required": [
+        "id",
+        "roleId",
+        "permissionId"
+      ]
+    },
+    "VehicleType": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VehicleType",
+      "type": "object",
+      "description": "Represents a type of vehicle (e.g., 'Sedan', 'SUV', 'Truck').",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the VehicleType entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the vehicle type."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the vehicle type."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Vehicle": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Vehicle",
+      "type": "object",
+      "description": "Represents a vehicle in the FleetFlow system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Vehicle entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Vehicle)"
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Reference to Branch. (Relationship: Branch 1:N Vehicle)"
+        },
+        "vehicleTypeId": {
+          "type": "string",
+          "description": "Reference to VehicleType. (Relationship: VehicleType 1:N Vehicle)"
+        },
+        "make": {
+          "type": "string",
+          "description": "The make of the vehicle (e.g., 'Toyota')."
+        },
+        "model": {
+          "type": "string",
+          "description": "The model of the vehicle (e.g., 'Camry')."
+        },
+        "year": {
+          "type": "number",
+          "description": "The year the vehicle was manufactured."
+        },
+        "licensePlate": {
+          "type": "string",
+          "description": "The license plate number of the vehicle."
+        },
+        "vin": {
+          "type": "string",
+          "description": "The Vehicle Identification Number (VIN) of the vehicle."
+        },
+        "mileage": {
+          "type": "number",
+          "description": "The current mileage of the vehicle."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the vehicle (e.g., 'Available', 'In Repair', 'Rented')."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "branchId",
+        "vehicleTypeId",
+        "make",
+        "model",
+        "year",
+        "licensePlate",
+        "vin"
+      ]
+    },
+    "Customer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Customer",
+      "type": "object",
+      "description": "Represents a customer who rents vehicles.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Customer entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Customer)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the customer."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the customer."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the customer.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The phone number of the customer."
+        },
+        "address": {
+          "type": "string",
+          "description": "The address of the customer."
+        },
+        "driverLicenseNumber": {
+          "type": "string",
+          "description": "The customer's driver's license number."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Reservation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Reservation",
+      "type": "object",
+      "description": "Represents a vehicle reservation made by a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Reservation entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Reservation)"
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Reference to Branch. (Relationship: Branch 1:N Reservation)"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to Customer. (Relationship: Customer 1:N Reservation)"
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Reference to Vehicle. (Relationship: Vehicle 1:N Reservation)"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date and time of the reservation.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date and time of the reservation.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the reservation (e.g., 'Confirmed', 'Cancelled', 'Completed')."
+        },
+        "rentalAgreementId": {
+          "type": "string",
+          "description": "Reference to RentalAgreement. (Relationship: RentalAgreement 1:N Reservation)"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "branchId",
+        "customerId",
+        "vehicleId",
+        "startDate",
+        "endDate",
+        "rentalAgreementId"
+      ]
+    },
+    "RentalAgreement": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RentalAgreement",
+      "type": "object",
+      "description": "Represents a rental agreement between the company and a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RentalAgreement entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N RentalAgreement)"
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Reference to Branch. (Relationship: Branch 1:N RentalAgreement)"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to Customer. (Relationship: Customer 1:N RentalAgreement)"
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Reference to Vehicle. (Relationship: Vehicle 1:N RentalAgreement)"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The start date of the rental agreement.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The end date of the rental agreement.",
+          "format": "date-time"
+        },
+        "agreementDate": {
+          "type": "string",
+          "description": "The date the agreement was created.",
+          "format": "date-time"
+        },
+        "termsAndConditions": {
+          "type": "string",
+          "description": "The terms and conditions of the rental agreement."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total amount due for the rental."
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "The discount amount applied to the rental."
+        },
+        "taxAmount": {
+          "type": "number",
+          "description": "The tax amount charged for the rental."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "branchId",
+        "customerId",
+        "vehicleId",
+        "startDate",
+        "endDate",
+        "agreementDate",
+        "termsAndConditions",
+        "totalAmount"
+      ]
+    },
+    "AgreementPricing": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AgreementPricing",
+      "type": "object",
+      "description": "Represents the pricing details for a rental agreement.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AgreementPricing entity."
+        },
+        "rentalAgreementId": {
+          "type": "string",
+          "description": "Reference to RentalAgreement. (Relationship: RentalAgreement 1:N AgreementPricing)"
+        },
+        "rateName": {
+          "type": "string",
+          "description": "The name of the pricing rate (e.g., 'Daily Rate', 'Weekly Rate')."
+        },
+        "rateAmount": {
+          "type": "number",
+          "description": "The amount charged for the rate."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the rate applied (e.g., number of days)."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total amount for this pricing detail."
+        }
+      },
+      "required": [
+        "id",
+        "rentalAgreementId",
+        "rateName",
+        "rateAmount",
+        "quantity",
+        "totalAmount"
+      ]
+    },
+    "Inspection": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Inspection",
+      "type": "object",
+      "description": "Represents a vehicle inspection record.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Inspection entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Inspection)"
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Reference to Branch. (Relationship: Branch 1:N Inspection)"
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Reference to Vehicle. (Relationship: Vehicle 1:N Inspection)"
+        },
+        "inspectionDate": {
+          "type": "string",
+          "description": "The date of the inspection.",
+          "format": "date-time"
+        },
+        "inspectorName": {
+          "type": "string",
+          "description": "The name of the person who performed the inspection."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any notes or comments from the inspection."
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "branchId",
+        "vehicleId",
+        "inspectionDate",
+        "inspectorName"
+      ]
+    },
+    "InspectionItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InspectionItem",
+      "type": "object",
+      "description": "Represents a single item or aspect checked during a vehicle inspection.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the InspectionItem entity."
+        },
+        "inspectionId": {
+          "type": "string",
+          "description": "Reference to Inspection. (Relationship: Inspection 1:N InspectionItem)"
+        },
+        "itemName": {
+          "type": "string",
+          "description": "The name of the item being inspected (e.g., 'Tire Pressure', 'Brakes')."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the item (e.g., 'Pass', 'Fail', 'N/A')."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Any notes or comments about this specific item."
+        }
+      },
+      "required": [
+        "id",
+        "inspectionId",
+        "itemName",
+        "status"
+      ]
+    },
+    "Damage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Damage",
+      "type": "object",
+      "description": "Represents damage to a vehicle.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Damage entity."
+        },
+        "vehicleId": {
+          "type": "string",
+          "description": "Reference to Vehicle. (Relationship: Vehicle 1:N Damage)"
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the damage."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the damage on the vehicle."
+        },
+        "severity": {
+          "type": "string",
+          "description": "The severity of the damage (e.g., 'Minor', 'Moderate', 'Severe')."
+        },
+        "costEstimate": {
+          "type": "number",
+          "description": "An estimated cost to repair the damage."
+        },
+        "inspectionId": {
+          "type": "string",
+          "description": "Reference to Inspection. (Relationship: Inspection 1:N Damage)"
+        }
+      },
+      "required": [
+        "id",
+        "vehicleId",
+        "description",
+        "location",
+        "severity"
+      ]
+    },
+    "Fine": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Fine",
+      "type": "object",
+      "description": "Represents a fine issued to a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Fine entity."
+        },
+        "rentalAgreementId": {
+          "type": "string",
+          "description": "Reference to RentalAgreement. (Relationship: RentalAgreement 1:N Fine)"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to Customer. (Relationship: Customer 1:N Fine)"
+        },
+        "fineDate": {
+          "type": "string",
+          "description": "The date the fine was issued.",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for the fine."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of the fine."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the fine (e.g., 'Unpaid', 'Paid', 'Disputed')."
+        }
+      },
+      "required": [
+        "id",
+        "rentalAgreementId",
+        "customerId",
+        "fineDate",
+        "reason",
+        "amount"
+      ]
+    },
+    "Invoice": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Invoice",
+      "type": "object",
+      "description": "Represents an invoice for rental services.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Invoice entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:N Invoice)"
+        },
+        "branchId": {
+          "type": "string",
+          "description": "Reference to Branch. (Relationship: Branch 1:N Invoice)"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to Customer. (Relationship: Customer 1:N Invoice)"
+        },
+        "invoiceDate": {
+          "type": "string",
+          "description": "The date the invoice was issued.",
+          "format": "date-time"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The date the invoice is due.",
+          "format": "date-time"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total amount due on the invoice."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the invoice (e.g., 'Unpaid', 'Paid', 'Overdue')."
+        },
+        "rentalAgreementId": {
+          "type": "string",
+          "description": "Reference to RentalAgreement. (Relationship: RentalAgreement 1:N Invoice)"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "branchId",
+        "customerId",
+        "invoiceDate",
+        "dueDate",
+        "totalAmount",
+        "rentalAgreementId"
+      ]
+    },
+    "InvoiceItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InvoiceItem",
+      "type": "object",
+      "description": "Represents a single item on an invoice.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the InvoiceItem entity."
+        },
+        "invoiceId": {
+          "type": "string",
+          "description": "Reference to Invoice. (Relationship: Invoice 1:N InvoiceItem)"
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the item."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount charged for the item."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the item."
+        },
+        "total": {
+          "type": "number",
+          "description": "The total amount for this item."
+        }
+      },
+      "required": [
+        "id",
+        "invoiceId",
+        "description",
+        "amount",
+        "quantity",
+        "total"
+      ]
+    },
+    "Payment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payment",
+      "type": "object",
+      "description": "Represents a payment made by a customer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Payment entity."
+        },
+        "invoiceId": {
+          "type": "string",
+          "description": "Reference to Invoice. (Relationship: Invoice 1:N Payment)"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to Customer. (Relationship: Customer 1:N Payment)"
+        },
+        "paymentDate": {
+          "type": "string",
+          "description": "The date the payment was made.",
+          "format": "date-time"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The method of payment (e.g., 'Credit Card', 'Cash', 'Check')."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of the payment."
+        }
+      },
+      "required": [
+        "id",
+        "invoiceId",
+        "customerId",
+        "paymentDate",
+        "paymentMethod",
+        "amount"
+      ]
+    },
+    "Vendor": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Vendor",
+      "type": "object",
+      "description": "Represents a vendor who provides services or parts.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Vendor entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to Company. (Relationship: Company 1:"
+        }
+      }
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "companies/{companyId}",
+        "definition": {
+          "entityName": "Company",
+          "schema": {
+            "$ref": "#/backend/entities/Company"
+          },
+          "description": "Stores company information.  `companyId` is a UUID generated on creation.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}",
+        "definition": {
+          "entityName": "Branch",
+          "schema": {
+            "$ref": "#/backend/entities/Branch"
+          },
+          "description": "Stores branch information for a specific company. `branchId` is a UUID generated on creation. Includes denormalized `companyId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user information for a specific branch and company.  `userId` is the Firebase Auth UID. Includes denormalized `companyId` and `branchId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "userId",
+              "description": "Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "roles/{roleId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": {
+            "$ref": "#/backend/entities/Role"
+          },
+          "description": "Stores role definitions. `roleId` is a UUID generated on creation.",
+          "params": [
+            {
+              "name": "roleId",
+              "description": "Unique identifier for the role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "permissions/{permissionId}",
+        "definition": {
+          "entityName": "Permission",
+          "schema": {
+            "$ref": "#/backend/entities/Permission"
+          },
+          "description": "Stores permission definitions. `permissionId` is a UUID generated on creation.",
+          "params": [
+            {
+              "name": "permissionId",
+              "description": "Unique identifier for the permission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/user_roles/{userRoleId}",
+        "definition": {
+          "entityName": "UserRole",
+          "schema": {
+            "$ref": "#/backend/entities/UserRole"
+          },
+          "description": "Stores the assignment of roles to users within a specific company and branch. `userRoleId` is a UUID generated on creation.  Includes denormalized `companyId` and `branchId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "userRoleId",
+              "description": "Unique identifier for the user role assignment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "role_permissions/{rolePermissionId}",
+        "definition": {
+          "entityName": "RolePermission",
+          "schema": {
+            "$ref": "#/backend/entities/RolePermission"
+          },
+          "description": "Stores the assignment of permissions to roles. `rolePermissionId` is a UUID generated on creation.",
+          "params": [
+            {
+              "name": "rolePermissionId",
+              "description": "Unique identifier for the role permission assignment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "vehicle_types/{vehicleTypeId}",
+        "definition": {
+          "entityName": "VehicleType",
+          "schema": {
+            "$ref": "#/backend/entities/VehicleType"
+          },
+          "description": "Stores vehicle type definitions. `vehicleTypeId` is a UUID generated on creation.",
+          "params": [
+            {
+              "name": "vehicleTypeId",
+              "description": "Unique identifier for the vehicle type."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/vehicles/{vehicleId}",
+        "definition": {
+          "entityName": "Vehicle",
+          "schema": {
+            "$ref": "#/backend/entities/Vehicle"
+          },
+          "description": "Stores vehicle information for a specific company and branch. `vehicleId` is a UUID generated on creation. Includes denormalized `companyId` and `branchId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "vehicleId",
+              "description": "Unique identifier for the vehicle."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/customers/{customerId}",
+        "definition": {
+          "entityName": "Customer",
+          "schema": {
+            "$ref": "#/backend/entities/Customer"
+          },
+          "description": "Stores customer information for a specific company. `customerId` is a UUID generated on creation. Includes denormalized `companyId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "customerId",
+              "description": "Unique identifier for the customer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/reservations/{reservationId}",
+        "definition": {
+          "entityName": "Reservation",
+          "schema": {
+            "$ref": "#/backend/entities/Reservation"
+          },
+          "description": "Stores reservation information for a specific company and branch. `reservationId` is a UUID generated on creation. Includes denormalized `companyId` and `branchId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "reservationId",
+              "description": "Unique identifier for the reservation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/rental_agreements/{rentalAgreementId}",
+        "definition": {
+          "entityName": "RentalAgreement",
+          "schema": {
+            "$ref": "#/backend/entities/RentalAgreement"
+          },
+          "description": "Stores rental agreement information for a specific company and branch. `rentalAgreementId` is a UUID generated on creation. Includes denormalized `companyId` and `branchId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "rentalAgreementId",
+              "description": "Unique identifier for the rental agreement."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/rental_agreements/{rentalAgreementId}/agreement_pricing/{agreementPricingId}",
+        "definition": {
+          "entityName": "AgreementPricing",
+          "schema": {
+            "$ref": "#/backend/entities/AgreementPricing"
+          },
+          "description": "Stores pricing details for a rental agreement. `agreementPricingId` is a UUID generated on creation. Includes denormalized `companyId`, `branchId`, and `rentalAgreementId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "rentalAgreementId",
+              "description": "Unique identifier for the rental agreement."
+            },
+            {
+              "name": "agreementPricingId",
+              "description": "Unique identifier for the agreement pricing."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/inspections/{inspectionId}",
+        "definition": {
+          "entityName": "Inspection",
+          "schema": {
+            "$ref": "#/backend/entities/Inspection"
+          },
+          "description": "Stores vehicle inspection records for a specific company and branch. `inspectionId` is a UUID generated on creation. Includes denormalized `companyId` and `branchId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "inspectionId",
+              "description": "Unique identifier for the inspection."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/inspections/{inspectionId}/inspection_items/{inspectionItemId}",
+        "definition": {
+          "entityName": "InspectionItem",
+          "schema": {
+            "$ref": "#/backend/entities/InspectionItem"
+          },
+          "description": "Stores individual inspection items for a specific inspection. `inspectionItemId` is a UUID generated on creation. Includes denormalized `companyId`, `branchId`, and `inspectionId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "inspectionId",
+              "description": "Unique identifier for the inspection."
+            },
+            {
+              "name": "inspectionItemId",
+              "description": "Unique identifier for the inspection item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/vehicles/{vehicleId}/damages/{damageId}",
+        "definition": {
+          "entityName": "Damage",
+          "schema": {
+            "$ref": "#/backend/entities/Damage"
+          },
+          "description": "Stores damage records for a specific vehicle.  `damageId` is a UUID generated on creation. Includes denormalized `companyId`, `branchId`, and `vehicleId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "vehicleId",
+              "description": "Unique identifier for the vehicle."
+            },
+            {
+              "name": "damageId",
+              "description": "Unique identifier for the damage record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/rental_agreements/{rentalAgreementId}/fines/{fineId}",
+        "definition": {
+          "entityName": "Fine",
+          "schema": {
+            "$ref": "#/backend/entities/Fine"
+          },
+          "description": "Stores fine records for a specific rental agreement. `fineId` is a UUID generated on creation. Includes denormalized `companyId` and `rentalAgreementId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "rentalAgreementId",
+              "description": "Unique identifier for the rental agreement."
+            },
+            {
+              "name": "fineId",
+              "description": "Unique identifier for the fine."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/invoices/{invoiceId}",
+        "definition": {
+          "entityName": "Invoice",
+          "schema": {
+            "$ref": "#/backend/entities/Invoice"
+          },
+          "description": "Stores invoice records for a specific company and branch. `invoiceId` is a UUID generated on creation. Includes denormalized `companyId` and `branchId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "invoiceId",
+              "description": "Unique identifier for the invoice."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/branches/{branchId}/invoices/{invoiceId}/invoice_items/{invoiceItemId}",
+        "definition": {
+          "entityName": "InvoiceItem",
+          "schema": {
+            "$ref": "#/backend/entities/InvoiceItem"
+          },
+          "description": "Stores individual invoice items for a specific invoice. `invoiceItemId` is a UUID generated on creation. Includes denormalized `companyId`, `branchId`, and `invoiceId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "branchId",
+              "description": "Unique identifier for the branch."
+            },
+            {
+              "name": "invoiceId",
+              "description": "Unique identifier for the invoice."
+            },
+            {
+              "name": "invoiceItemId",
+              "description": "Unique identifier for the invoice item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/invoices/{invoiceId}/payments/{paymentId}",
+        "definition": {
+          "entityName": "Payment",
+          "schema": {
+            "$ref": "#/backend/entities/Payment"
+          },
+          "description": "Stores payment records for a specific invoice. `paymentId` is a UUID generated on creation. Includes denormalized `companyId` and `invoiceId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "invoiceId",
+              "description": "Unique identifier for the invoice."
+            },
+            {
+              "name": "paymentId",
+              "description": "Unique identifier for the payment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "companies/{companyId}/vendors/{vendorId}",
+        "definition": {
+          "entityName": "Vendor",
+          "schema": {
+            "$ref": "#/backend/entities/Vendor"
+          },
+          "description": "Stores vendor information for a specific company. `vendorId` is a UUID generated on creation. Includes denormalized `companyId` for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the company."
+            },
+            {
+              "name": "vendorId",
+              "description": "Unique identifier for the vendor."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support a multi-tenant SaaS application (FleetFlow) for vehicle rental management. The design prioritizes authorization independence, clarity, and scalability.  Authorization independence is achieved by denormalizing companyId and branchId into subcollections, eliminating the need for `get()` calls in security rules, and supporting atomic operations.\n\nStructural segregation is implemented by storing different data types in separate collections (e.g., companies, branches, users, vehicles, reservations) to maintain a homogeneous security posture within each collection. This approach simplifies security rules and improves query performance.\n\nAccess modeling follows consistent patterns: user-owned data is stored in hierarchical paths (e.g., /companies/{companyId}/branches/{branchId}/users/{userId}), and collaborative data utilizes membership maps where appropriate. Global roles are managed using dedicated collections.\n\nThis design explicitly avoids hierarchical authorization dependencies and directly addresses the QAPs (Rules are Not Filters) principle by employing structural segregation and consistent access modeling. By segregating data into collections with distinct security requirements, it ensures secure `list` operations.  Authorization is based solely on `request.auth.uid` and data present in the document.\n\nDocument IDs are generated using UUIDs to ensure uniqueness and prevent collisions.  Timestamps are automatically generated and managed by Firestore."
+  }
+}

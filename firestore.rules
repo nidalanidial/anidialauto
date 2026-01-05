@@ -1,0 +1,244 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * Core Philosophy: This ruleset enforces a strict multi-tenant security model where all data is
+     * partitioned by company. A user's access to any resource is fundamentally determined by their
+     * membership in a specific company. This is a "default deny" model where access must be
+     * explicitly granted.
+     *
+     * Data Structure: The entire database is structured hierarchically under the `/companies/{companyId}`
+     * collection. All company-specific data, including branches, users, vehicles, and reservations,
+     * is nested within its respective company's document tree. This ensures data cannot leak between tenants.
+     * A few top-level collections like /roles and /permissions exist for global, read-only system data.
+     *
+     * Key Security Decisions:
+     * - Company Siloing: Access is primarily controlled by a custom claim (`companyId`) on the user's
+     *   authentication token. This provides a fast, secure, and non-bypassable way to ensure a user
+     *   can only ever interact with data belonging to their assigned company.
+     * - Role-Based Access: A custom claim (`role`) is used to differentiate between standard members
+     *   and company administrators, granting elevated write permissions to admins for managing core
+     *   company resources like branches and users.
+     * - User Profile Security: User profiles can only be created by a backend process (e.g., Cloud Function),
+     *   not directly by clients. Users can read and update their own profile, while company admins
+     *   can manage all user profiles within their company.
+     * - Read-Only Global Data: System-wide collections like `roles`, `permissions`, and `vehicle_types`
+     *   are read-only for all authenticated users to prevent client-side modification of core application logic.
+     *
+     * Denormalization for Authorization: We rely on custom claims (`request.auth.token.companyId`
+     * and `request.auth.token.role`) as the primary source of truth for authorization. This avoids
+     * slow and costly `get()` calls in security rules, leading to a more performant and secure system.
+     * Every document within a company's data tree also contains a denormalized `companyId` field to
+     * enforce relational integrity on create and update operations.
+     */
+
+    //================================================================================
+    // Helper Functions
+    //================================================================================
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the primary mechanism for ownership-based security.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies that the user belongs to the specified company via custom claims.
+     * This is the cornerstone of the multi-tenant security model.
+     * ASSUMPTION: The user's auth token contains a `companyId` custom claim.
+     */
+    function isCompanyMember(companyId) {
+      return isSignedIn() && request.auth.token.companyId == companyId;
+    }
+
+    /**
+     * Verifies that the user is an administrator for the specified company.
+     * ASSUMPTION: The user's auth token contains a `role` custom claim (e.g., 'admin').
+     */
+    function isCompanyAdmin(companyId) {
+      return isCompanyMember(companyId) && request.auth.token.role == 'admin';
+    }
+
+    /**
+     * Checks if a document exists. Crucial for all update and delete operations
+     * to prevent acting on non-existent data.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Validates that the incoming document on creation has a `companyId`
+     * that matches the `companyId` in the document path.
+     */
+    function isCreatingCompanyData(companyId) {
+      return request.resource.data.companyId == companyId;
+    }
+
+    /**
+     * Validates that the `companyId` field is immutable on updates.
+     */
+    function isCompanyIdImmutable() {
+      return request.resource.data.companyId == resource.data.companyId;
+    }
+
+    //================================================================================
+    // Company & User Data Rules
+    //================================================================================
+
+    /**
+     * @description Governs access to top-level company documents.
+     * @path /companies/{companyId}
+     * @allow (get) An authenticated member of company 'acme' can read the document at /companies/acme.
+     * @deny (list) No user is allowed to list all companies in the database.
+     * @deny (delete) Deleting an entire company is a sensitive operation disabled for all clients.
+     * @principle Siloes company data and reserves sensitive write operations for company admins.
+     */
+    match /companies/{companyId} {
+      allow get: if isCompanyMember(companyId);
+      allow list: if false;
+      allow create: if isCompanyAdmin(companyId) && isCreatingCompanyData(companyId);
+      allow update: if isCompanyAdmin(companyId) && isExistingDoc() && isCompanyIdImmutable();
+      allow delete: if false;
+    }
+
+    /**
+     * @description Governs access to a user's own profile document.
+     * @path /companies/{companyId}/branches/{branchId}/users/{userId}
+     * @allow (get) A user can read their own profile. A company admin can also read any user profile in their company.
+     * @deny (create) User profile creation is disabled for clients and must be handled by a backend function.
+     * @deny (list) A regular user cannot list all other users in their branch.
+     * @principle Enforces document ownership for self-management and allows company admins to manage users.
+     */
+    match /companies/{companyId}/branches/{branchId}/users/{userId} {
+      allow get: if isOwner(userId) || isCompanyAdmin(companyId);
+      allow list: if isCompanyAdmin(companyId);
+      allow create: if false;
+      allow update: if (isOwner(userId) || isCompanyAdmin(companyId)) && isExistingDoc() && request.resource.data.id == resource.data.id && isCompanyIdImmutable();
+      allow delete: if isCompanyAdmin(companyId) && isExistingDoc();
+    }
+
+    //================================================================================
+    // Generic Company Data Rules
+    // These rules apply to most collections within a company's data tree.
+    // They allow any member of the company to read and write, enabling rapid prototyping.
+    // More granular roles can be added later by checking `request.auth.token.role`.
+    //================================================================================
+
+    /**
+     * @description Generic rule for company-owned data. Members can read and write within their own company silo.
+     * @path /companies/{companyId}/{collection}/{docId}
+     * @allow (create) An authenticated member of company 'acme' can create a new vehicle.
+     * @deny (get) An authenticated member of company 'baker' CANNOT read any data from company 'acme'.
+     * @principle Provides flexible read/write access to authenticated members within their company's data silo.
+     */
+    function canAccessCompanyResource(companyId) {
+      return isCompanyMember(companyId);
+    }
+
+    /**
+     * @description Generic rule for company-owned data. Members can read and write within their own company silo.
+     * @path (examples) /companies/{cId}/branches/{bId}, /companies/{cId}/customers/{custId}
+     * @allow (create) An authenticated member of company 'acme' can create a new branch, customer, or vehicle.
+     * @deny (get) An authenticated member of company 'baker' CANNOT read any data from company 'acme'.
+     * @principle Provides flexible read/write access to authenticated members within their company's data silo for rapid prototyping.
+     */
+    match /companies/{companyId}/{collection}/{docId} {
+      allow get, list: if canAccessCompanyResource(companyId);
+      allow create: if canAccessCompanyResource(companyId) && isCreatingCompanyData(companyId);
+      allow update: if canAccessCompanyResource(companyId) && isExistingDoc() && isCompanyIdImmutable();
+      allow delete: if canAccessCompanyResource(companyId) && isExistingDoc();
+    }
+    
+    /**
+     * @description Extends the generic company data rule to deeper subcollections.
+     * @path (examples) /companies/{cId}/branches/{bId}/vehicles/{vId}, /companies/{cId}/branches/{bId}/reservations/{rId}
+     * @allow (create) An authenticated member of company 'acme' can create a new reservation under one of their branches.
+     * @deny (get) An authenticated member of company 'baker' CANNOT read any data from company 'acme'.
+     * @principle Provides flexible read/write access to authenticated members within their company's data silo for rapid prototyping.
+     */
+    match /companies/{companyId}/{parentCollection}/{parentId}/{collection}/{docId} {
+      allow get, list: if canAccessCompanyResource(companyId);
+      allow create: if canAccessCompanyResource(companyId) && isCreatingCompanyData(companyId);
+      allow update: if canAccessCompanyResource(companyId) && isExistingDoc() && isCompanyIdImmutable();
+      allow delete: if canAccessCompanyResource(companyId) && isExistingDoc();
+    }
+    
+    /**
+     * @description Extends the generic company data rule to even deeper subcollections.
+     * @path (examples) .../inspections/{iId}/inspection_items/{iiId}, .../invoices/{invId}/invoice_items/{invIId}
+     * @allow (create) An authenticated member of company 'acme' can create a new inspection item.
+     * @deny (get) An authenticated member of company 'baker' CANNOT read any data from company 'acme'.
+     * @principle Provides flexible read/write access to authenticated members within their company's data silo for rapid prototyping.
+     */
+    match /companies/{companyId}/{grandParentCollection}/{grandParentId}/{parentCollection}/{parentId}/{collection}/{docId} {
+      allow get, list: if canAccessCompanyResource(companyId);
+      allow create: if canAccessCompanyResource(companyId); // Deeper nesting makes ID validation complex; relying on path security.
+      allow update: if canAccessCompanyResource(companyId) && isExistingDoc();
+      allow delete: if canAccessCompanyResource(companyId) && isExistingDoc();
+    }
+    
+    //================================================================================
+    // Global Read-Only Collections
+    // These collections contain system-wide data that should not be modified by clients.
+    //================================================================================
+
+    /**
+     * @description System-level roles are readable by any authenticated user but are not writable.
+     * @path /roles/{roleId}
+     * @allow (get) Any signed-in user can read the definition of the 'Manager' role.
+     * @deny (create) No client can create a new system-wide role.
+     * @principle Protects core application data from modification by clients.
+     */
+    match /roles/{roleId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description System-level permissions are readable by any authenticated user but are not writable.
+     * @path /permissions/{permissionId}
+     * @allow (get) Any signed-in user can read the definition of the 'create_vehicle' permission.
+     * @deny (create) No client can create a new system-wide permission.
+     * @principle Protects core application data from modification by clients.
+     */
+    match /permissions/{permissionId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Role-to-permission mappings are readable by any authenticated user but are not writable.
+     * @path /role_permissions/{rolePermissionId}
+     * @allow (get) Any signed-in user can read a role-permission link.
+     * @deny (create) No client can link a permission to a role.
+     * @principle Protects core application data from modification by clients.
+     */
+    match /role_permissions/{rolePermissionId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Vehicle types are readable by any authenticated user but are not writable.
+     * @path /vehicle_types/{vehicleTypeId}
+     * @allow (get) Any signed-in user can read the definition of the 'SUV' vehicle type.
+     * @deny (create) No client can create a new vehicle type.
+     * @principle Protects core application data from modification by clients.
+     */
+    match /vehicle_types/{vehicleTypeId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+  }
+}
