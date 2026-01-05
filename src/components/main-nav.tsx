@@ -7,7 +7,7 @@ import {
   CalendarDays,
   LayoutDashboard,
   Sparkles,
-  Settings,
+  User,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -42,6 +42,12 @@ const navItems = [
     label: 'AI Inspections',
     tooltip: 'AI Inspections',
   },
+  {
+    href: '/dashboard/profile',
+    icon: User,
+    label: 'Profile',
+    tooltip: 'Profile',
+  },
 ];
 
 export function MainNav({ className }: { className?: string }) {
@@ -54,7 +60,7 @@ export function MainNav({ className }: { className?: string }) {
           <SidebarMenuItem key={item.href}>
             <Link href={item.href} passHref legacyBehavior>
               <SidebarMenuButton
-                isActive={pathname === item.href}
+                isActive={pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')}
                 tooltip={item.tooltip}
               >
                 <item.icon />
