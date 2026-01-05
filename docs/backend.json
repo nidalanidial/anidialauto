@@ -722,6 +722,19 @@
           "type": "number",
           "description": "An estimated cost to repair the damage."
         },
+        "actualCost": {
+            "type": "number",
+            "description": "The actual cost to repair the damage."
+        },
+        "chargedToCustomer": {
+            "type": "boolean",
+            "description": "Indicates if the cost was charged to the customer."
+        },
+        "paidStatus": {
+            "type": "string",
+            "enum": ["paid", "unpaid", "disputed"],
+            "description": "The payment status of the damage cost."
+        },
         "inspectionId": {
           "type": "string",
           "description": "Reference to Inspection. (Relationship: Inspection 1:N Damage)"
@@ -760,7 +773,7 @@
         },
         "reason": {
           "type": "string",
-          "description": "The reason for the fine."
+          "description": "The reason for the fine (serves as the 'type')."
         },
         "amount": {
           "type": "number",
@@ -1414,5 +1427,3 @@
     "reasoning": "The Firestore data structure is designed to support a multi-tenant SaaS application (FleetFlow) for vehicle rental management. The design prioritizes authorization independence, clarity, and scalability.  Authorization independence is achieved by denormalizing companyId and branchId into subcollections, eliminating the need for `get()` calls in security rules, and supporting atomic operations.\n\nStructural segregation is implemented by storing different data types in separate collections (e.g., companies, branches, users, vehicles, reservations) to maintain a homogeneous security posture within each collection. This approach simplifies security rules and improves query performance.\n\nAccess modeling follows consistent patterns: user-owned data is stored in hierarchical paths (e.g., /companies/{companyId}/branches/{branchId}/users/{userId}), and collaborative data utilizes membership maps where appropriate. Global roles are managed using dedicated collections.\n\nThis design explicitly avoids hierarchical authorization dependencies and directly addresses the QAPs (Rules are Not Filters) principle by employing structural segregation and consistent access modeling. By segregating data into collections with distinct security requirements, it ensures secure `list` operations.  Authorization is based solely on `request.auth.uid` and data present in the document.\n\nDocument IDs are generated using UUIDs to ensure uniqueness and prevent collisions.  Timestamps are automatically generated and managed by Firestore."
   }
 }
-
-    
