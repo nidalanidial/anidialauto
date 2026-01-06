@@ -11,6 +11,10 @@ export type Vehicle = {
   imageUrl: string;
   imageHint: string;
   mileage: number;
+  companyId: string;
+  branchId: string;
+  vehicleTypeId?: string;
+  createdAt?: string; // ISO String
 };
 
 export type Reservation = {

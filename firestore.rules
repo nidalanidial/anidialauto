@@ -92,6 +92,10 @@ service cloud.firestore {
     function isCompanyIdImmutable() {
       return request.resource.data.companyId == resource.data.companyId;
     }
+    
+    function isBranchIdImmutable() {
+      return request.resource.data.branchId == resource.data.branchId;
+    }
 
     //================================================================================
     // Company & User Data Rules
@@ -150,54 +154,73 @@ service cloud.firestore {
     }
 
     //================================================================================
-    // Generic Company Data Rules
-    // These rules apply to most collections within a company's data tree.
-    // They allow any member of the company to read and write, enabling rapid prototyping.
-    // More granular roles can be added later by checking `request.auth.token.role`.
+    // Application Data Rules
     //================================================================================
 
-    /**
-     * @description Generic rule for company-owned data. Members can read and write within their own company silo.
-     * @path /companies/{companyId}/{collection}/{docId}
-     * @allow (create) An authenticated member of company 'acme' can create a new vehicle.
-     * @deny (get) An authenticated member of company 'baker' CANNOT read any data from company 'acme'.
-     * @principle Provides flexible read/write access to authenticated members within their company's data silo.
-     */
-    function canAccessCompanyResource(companyId) {
-      return isCompanyMember(companyId);
+    match /companies/{companyId}/branches/{branchId} {
+       allow get, list: if isCompanyMember(companyId);
+       allow create, update: if isCompanyAdmin(companyId);
+       allow delete: if false; // Prevent accidental branch deletion
     }
 
-    /**
-     * @description Generic rule for company-owned data. Members can read and write within their own company silo.
-     * @path (examples) /companies/{cId}/branches/{bId}, /companies/{cId}/customers/{custId}
-     * @allow (create) An authenticated member of company 'acme' can create a new branch, customer, or vehicle.
-     * @deny (get) An authenticated member of company 'baker' CANNOT read any data from company 'acme'.
-     * @principle Provides flexible read/write access to authenticated members within their company's data silo for rapid prototyping.
-     */
-    match /companies/{companyId}/{collection}/{docId} {
-      allow read, write: if canAccessCompanyResource(companyId);
+    match /companies/{companyId}/customers/{customerId} {
+        allow read, write: if isCompanyMember(companyId);
     }
+    
+    match /companies/{companyId}/branches/{branchId}/vehicles/{vehicleId} {
+        allow get, list: if isCompanyMember(companyId);
+        allow create, update: if isCompanyMember(companyId) && isCreatingCompanyData(companyId) && isCompanyIdImmutable() && isBranchIdImmutable();
+        allow delete: if isCompanyAdmin(companyId);
+    }
+
+    match /companies/{companyId}/branches/{branchId}/reservations/{reservationId} {
+        allow read, write: if isCompanyMember(companyId);
+    }
+
+    match /companies/{companyId}/branches/{branchId}/rental_agreements/{rentalAgreementId} {
+        allow read, write: if isCompanyMember(companyId);
+    }
+    
+     match /companies/{companyId}/branches/{branchId}/invoices/{invoiceId} {
+        allow read: if isCompanyMember(companyId);
+        allow create, update, delete: if false; // Invoices are system-generated
+        
+        match /invoice_items/{itemId} {
+            allow read: if isCompanyMember(companyId);
+            allow write: if false;
+        }
+     }
+     
+     match /companies/{companyId}/invoices/{invoiceId}/payments/{paymentId} {
+        allow read: if isCompanyMember(companyId);
+        allow create: if isCompanyMember(companyId); // Allow members to record payments
+        allow update, delete: if isCompanyAdmin(companyId);
+     }
+
+    //================================================================================
+    // Maintenance & Generic Subcollection Rules
+    //================================================================================
     
     /**
      * @description Extends the generic company data rule to deeper subcollections.
-     * @path (examples) /companies/{cId}/branches/{bId}/vehicles/{vId}, /companies/{cId}/branches/{bId}/reservations/{rId}
-     * @allow (create) An authenticated member of company 'acme' can create a new reservation under one of their branches.
+     * @path (examples) .../inspections/{iId}/inspection_items/{iiId}
+     * @allow (create) An authenticated member of company 'acme' can create a new inspection item.
      * @deny (get) An authenticated member of company 'baker' CANNOT read any data from company 'acme'.
      * @principle Provides flexible read/write access to authenticated members within their company's data silo for rapid prototyping.
      */
     match /companies/{companyId}/{parentCollection}/{parentId}/{collection}/{docId} {
-      allow read, write: if canAccessCompanyResource(companyId);
+      allow read, write: if isCompanyMember(companyId);
     }
     
     /**
      * @description Extends the generic company data rule to even deeper subcollections.
-     * @path (examples) .../inspections/{iId}/inspection_items/{iiId}, .../invoices/{invId}/invoice_items/{invIId}
+     * @path (examples) .../rental_agreements/{raId}/agreement_pricing/{apId}
      * @allow (create) An authenticated member of company 'acme' can create a new inspection item.
      * @deny (get) An authenticated member of company 'baker' CANNOT read any data from company 'acme'.
      * @principle Provides flexible read/write access to authenticated members within their company's data silo for rapid prototyping.
      */
     match /companies/{companyId}/{grandParentCollection}/{grandParentId}/{parentCollection}/{parentId}/{collection}/{docId} {
-      allow read, write: if canAccessCompanyResource(companyId);
+      allow read, write: if isCompanyMember(companyId);
     }
 
      /**
@@ -208,7 +231,7 @@ service cloud.firestore {
      * @principle Provides flexible read/write access for all company members for rapid prototyping.
      */
     match /companies/{companyId}/{collection1}/{id1}/{collection2}/{id2}/{collection3}/{id3} {
-        allow read, write: if canAccessCompanyResource(companyId);
+        allow read, write: if isCompanyMember(companyId);
     }
 
     
@@ -256,9 +279,8 @@ service cloud.firestore {
     /**
      * @description Vehicle types are readable by any authenticated user but are not writable.
      * @path /vehicle_types/{vehicleTypeId}
-     * @allow (get) Any signed-in user can read the definition of the 'SUV' vehicle type.
-     * @deny (create) No client can create a new vehicle type.
-     * @principle Protects core application data from modification by clients.
+     * @allow get, list: if isSignedIn();
+     * @allow write: if false;
      */
     match /vehicle_types/{vehicleTypeId} {
       allow get, list: if isSignedIn();

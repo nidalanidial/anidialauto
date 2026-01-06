@@ -1,22 +1,26 @@
+
 'use server';
 
 import { z } from 'zod';
 import { firestore } from '@/firebase/server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { createVehicle, deleteVehicle, updateVehicle } from '@/firebase/vehicles';
+import { FieldValue } from 'firebase-admin/firestore';
 
 // IMPORTANT: MOCK DATA - Replace with actual companyId and branchId from session
-const companyId = 'acme-company-123';
-const branchId = 'main-branch-456';
+const companyId = 'demo-company';
+const branchId = 'demo-branch';
 
-const VehicleSchema = z.object({
+export const VehicleSchema = z.object({
   make: z.string().min(2, { message: 'Make must be at least 2 characters.' }),
   model: z.string().min(1, { message: 'Model is required.' }),
   year: z.coerce.number().min(1900, 'Invalid year.').max(new Date().getFullYear() + 1, 'Invalid year.'),
   vin: z.string().length(17, { message: 'VIN must be 17 characters.' }),
   licensePlate: z.string().min(1, { message: 'License plate is required.' }),
   status: z.enum(['available', 'reserved', 'rented', 'maintenance', 'out_of_service']),
-  // imageUrl and imageHint will be handled later
+  mileage: z.coerce.number().min(0, 'Mileage must be a positive number.'),
+  vehicleTypeId: z.string().optional(),
 });
 
 export type VehicleFormState = {
@@ -27,6 +31,7 @@ export type VehicleFormState = {
     vin?: string[];
     licensePlate?: string[];
     status?: string[];
+    mileage?: string[];
     _form?: string[];
   };
   message?: string;
@@ -37,14 +42,7 @@ export async function createVehicleAction(
   formData: FormData
 ): Promise<VehicleFormState> {
 
-  const validatedFields = VehicleSchema.safeParse({
-    make: formData.get('make'),
-    model: formData.get('model'),
-    year: formData.get('year'),
-    vin: formData.get('vin'),
-    licensePlate: formData.get('licensePlate'),
-    status: formData.get('status'),
-  });
+  const validatedFields = VehicleSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
@@ -53,13 +51,13 @@ export async function createVehicleAction(
     };
   }
   
-  const { licensePlate } = validatedFields.data;
+  const data = validatedFields.data;
 
   try {
      // NOTE: This check has a potential race condition.
      // For guaranteed uniqueness, a Cloud Function or a more complex transaction is needed.
     const uniquenessCheck = await firestore.collection(`companies/${companyId}/branches/${branchId}/vehicles`)
-                                    .where('licensePlate', '==', licensePlate)
+                                    .where('licensePlate', '==', data.licensePlate)
                                     .limit(1)
                                     .get();
 
@@ -70,15 +68,11 @@ export async function createVehicleAction(
       };
     }
 
-    const newVehicleRef = firestore.collection(`companies/${companyId}/branches/${branchId}/vehicles`).doc();
-    await newVehicleRef.set({
-      id: newVehicleRef.id,
-      companyId,
-      branchId,
-      ...validatedFields.data,
+    await createVehicle(companyId, branchId, {
+      ...data,
       // Add mock image data until storage is implemented
-      imageUrl: `https://picsum.photos/seed/${newVehicleRef.id}/400/400`,
-      imageHint: `${validatedFields.data.make} ${validatedFields.data.model}`
+      imageUrl: `https://picsum.photos/seed/${data.vin}/400/400`,
+      imageHint: `${data.make} ${data.model}`
     });
   } catch (e: any) {
     console.error('Error creating vehicle:', e);
@@ -96,14 +90,7 @@ export async function updateVehicleAction(
   prevState: VehicleFormState,
   formData: FormData
 ): Promise<VehicleFormState> {
-   const validatedFields = VehicleSchema.safeParse({
-    make: formData.get('make'),
-    model: formData.get('model'),
-    year: formData.get('year'),
-    vin: formData.get('vin'),
-    licensePlate: formData.get('licensePlate'),
-    status: formData.get('status'),
-  });
+   const validatedFields = VehicleSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
@@ -112,13 +99,12 @@ export async function updateVehicleAction(
     };
   }
 
-  const { licensePlate } = validatedFields.data;
-  const vehicleRef = firestore.doc(`companies/${companyId}/branches/${branchId}/vehicles/${vehicleId}`);
+  const data = validatedFields.data;
 
   try {
     // NOTE: This check also has a potential race condition.
     const uniquenessCheck = await firestore.collection(`companies/${companyId}/branches/${branchId}/vehicles`)
-                                    .where('licensePlate', '==', licensePlate)
+                                    .where('licensePlate', '==', data.licensePlate)
                                     .get();
     
     // Check if the license plate is used by another vehicle
@@ -129,9 +115,7 @@ export async function updateVehicleAction(
       };
     }
 
-    await vehicleRef.update({
-        ...validatedFields.data,
-    });
+    await updateVehicle(companyId, branchId, vehicleId, data);
   } catch (e: any) {
     console.error('Error updating vehicle:', e);
     return {
@@ -139,7 +123,16 @@ export async function updateVehicleAction(
     };
   }
   
-  revalidatePath(`/dashboard/vehicles/${vehicleId}/edit`);
   revalidatePath('/dashboard/vehicles');
   redirect('/dashboard/vehicles');
+}
+
+export async function deleteVehicleAction(vehicleId: string) {
+    try {
+        await deleteVehicle(companyId, branchId, vehicleId);
+    } catch (e: any) {
+        console.error('Error deleting vehicle:', e);
+        return { message: e.message || 'Database Error: Failed to delete vehicle.' };
+    }
+    revalidatePath('/dashboard/vehicles');
 }
