@@ -17,7 +17,7 @@ export interface FirebaseContextState {
 
 interface AuthState {
   user: User | null;
-  isLoading: boolean;
+  isLoading: boolean; // Renamed from isUserLoading for clarity
   error: Error | null;
 }
 
@@ -31,11 +31,13 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Initialize services only on the client-side
-    setServices(initializeFirebase());
+    if (typeof window !== 'undefined') {
+        setServices(initializeFirebase());
+    }
   }, []);
 
   // While services are initializing, don't render children who might need them.
-  // This is the key to preventing hydration errors.
+  // This prevents hydration errors.
   if (!services) {
     return null; 
   }
@@ -43,34 +45,45 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   // Once services are ready, provide them to the rest of the app.
   return (
     <FirebaseContext.Provider value={services}>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        {children}
+        <FirebaseErrorListener/>
+      </AuthProvider>
     </FirebaseContext.Provider>
   );
 }
 
 // AuthProvider now becomes a child component that assumes FirebaseContext is available
 function AuthProvider({ children }: { children: ReactNode }) {
-  const { auth } = useFirebase(); // This will now safely get the auth instance
+  const { auth } = useFirebase();
   
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
-    isLoading: true,
+    isLoading: true, // Start in a loading state
     error: null,
   });
 
   useEffect(() => {
+    // onAuthStateChanged returns an unsubscribe function
     const unsubscribe = onAuthStateChanged(
       auth,
-      (user) => setAuthState({ user, isLoading: false, error: null }),
-      (error) => setAuthState({ user: null, isLoading: false, error })
+      (user) => {
+        // This callback is fired on initial load and whenever the auth state changes.
+        // Once it fires for the first time, we know the auth state is determined.
+        setAuthState({ user, isLoading: false, error: null });
+      },
+      (error) => {
+        setAuthState({ user: null, isLoading: false, error });
+      }
     );
+
+    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, [auth]);
 
   return (
     <AuthContext.Provider value={authState}>
       {children}
-      <FirebaseErrorListener/>
     </AuthContext.Provider>
   );
 }

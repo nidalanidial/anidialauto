@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -15,10 +16,11 @@ import Link from 'next/link';
 import { useAuth, useFirebase } from '@/firebase/provider';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { Skeleton } from './ui/skeleton';
 
 export function UserNav() {
   const { auth } = useFirebase();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth(); // Use the isLoading state
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -35,15 +37,23 @@ export function UserNav() {
     }
     return 'U';
   }
-
-  if (!user) {
-    return (
-      <Link href="/login" passHref>
-        <Button variant="outline">Login</Button>
-      </Link>
-    )
+  
+  // While checking auth state, render a static skeleton.
+  // This ensures server and client render the same initial HTML.
+  if (isLoading) {
+    return <Skeleton className="h-9 w-9 rounded-full" />;
   }
 
+  // After loading, if there's no user, show the login button.
+  if (!user) {
+    return (
+      <Button asChild variant="outline">
+        <Link href="/login">Login</Link>
+      </Button>
+    )
+  }
+  
+  // Once loaded and user exists, show the user menu.
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
