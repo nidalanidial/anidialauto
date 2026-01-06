@@ -1,10 +1,11 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { Auth, User, onAuthStateChanged } from 'firebase/auth';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
-import { initializeFirebase } from '.'; // Use the barrel file
+import { initializeFirebase } from '.'; 
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 // 1. Define the shape of the context state
@@ -24,7 +25,6 @@ interface AuthState {
 const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
 const AuthContext = createContext<AuthState | undefined>(undefined);
 
-
 // 3. Create a single, top-level Provider component
 export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [services, setServices] = useState<FirebaseContextState | null>(null);
@@ -35,6 +35,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // While services are initializing, don't render children who might need them.
+  // This is the key to preventing hydration errors.
   if (!services) {
     return null; 
   }
