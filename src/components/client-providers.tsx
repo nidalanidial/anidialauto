@@ -1,13 +1,13 @@
 'use client';
 
-import { FirebaseProvider } from '@/firebase/provider';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Toaster } from '@/components/ui/toaster';
 
 export function ClientProviders({ children }: { children: React.ReactNode }) {
   return (
-    <FirebaseProvider>
+    <FirebaseClientProvider>
       {children}
       <Toaster />
-    </FirebaseProvider>
+    </FirebaseClientProvider>
   );
 }
