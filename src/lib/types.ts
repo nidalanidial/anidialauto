@@ -1,5 +1,7 @@
 
 
+import { z } from 'zod';
+
 export type Vehicle = {
   id: string;
   make: string;
@@ -224,5 +226,30 @@ export type Notification = {
     entityId?: string;
     isRead: boolean;
     createdAt: string; // ISO String
+};
+
+export const VehicleSchema = z.object({
+  make: z.string().min(2, { message: 'Make must be at least 2 characters.' }),
+  model: z.string().min(1, { message: 'Model is required.' }),
+  year: z.coerce.number().min(1900, 'Invalid year.').max(new Date().getFullYear() + 1, 'Invalid year.'),
+  vin: z.string().length(17, { message: 'VIN must be 17 characters.' }),
+  licensePlate: z.string().min(1, { message: 'License plate is required.' }),
+  status: z.enum(['available', 'reserved', 'rented', 'maintenance', 'out_of_service']),
+  mileage: z.coerce.number().min(0, 'Mileage must be a positive number.'),
+  vehicleTypeId: z.string().optional(),
+});
+
+export type VehicleFormState = {
+  errors?: {
+    make?: string[];
+    model?: string[];
+    year?: string[];
+    vin?: string[];
+    licensePlate?: string[];
+    status?: string[];
+    mileage?: string[];
+    _form?: string[];
+  };
+  message?: string;
 };
     

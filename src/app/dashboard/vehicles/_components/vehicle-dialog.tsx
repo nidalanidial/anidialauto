@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useFormState } from 'react-dom';
+import { useFormState, useFormStatus } from 'react-dom';
 import {
   Dialog,
   DialogContent,
@@ -22,15 +22,17 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
-import { createVehicleAction, updateVehicleAction, VehicleFormState, VehicleSchema } from '../actions';
-import type { Vehicle } from '@/lib/types';
+import { createVehicleAction, updateVehicleAction } from '../actions';
+import type { Vehicle, VehicleFormState } from '@/lib/types';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 interface VehicleFormProps {
   formAction: (payload: FormData) => void;
   initialState: VehicleFormState;
   vehicle?: Vehicle | null;
+  onClose: () => void;
 }
 
 function SubmitButton({ isEditing }: { isEditing: boolean }) {
@@ -51,8 +53,25 @@ function SubmitButton({ isEditing }: { isEditing: boolean }) {
   );
 }
 
-function VehicleForm({ formAction, initialState, vehicle }: VehicleFormProps) {
+function VehicleForm({ formAction, initialState, vehicle, onClose }: VehicleFormProps) {
   const isEditing = !!vehicle;
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (initialState.message && !initialState.errors) {
+      toast({
+        title: isEditing ? 'Vehicle Updated' : 'Vehicle Created',
+        description: initialState.message,
+      });
+      onClose();
+    } else if (initialState.message && initialState.errors) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: initialState.message,
+      });
+    }
+  }, [initialState]);
 
   return (
     <form action={formAction} className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -101,7 +120,6 @@ function VehicleForm({ formAction, initialState, vehicle }: VehicleFormProps) {
             {initialState.errors?.status && <p className="text-sm font-medium text-destructive">{initialState.errors.status[0]}</p>}
         </div>
         <DialogFooter className="md:col-span-2">
-            {initialState.message && <p className="text-sm font-medium text-destructive">{initialState.message}</p>}
             <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
             <SubmitButton isEditing={isEditing} />
         </DialogFooter>
@@ -110,40 +128,50 @@ function VehicleForm({ formAction, initialState, vehicle }: VehicleFormProps) {
 }
 
 
-export function VehicleDialog({ children, vehicles }: { children: React.ReactNode, vehicles?: Vehicle[] }) {
+export function VehicleDialog({ children, vehiclesData }: { children: React.ReactNode, vehiclesData?: Vehicle[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const showDialog = searchParams.get('showDialog') === 'true';
-  const editVehicleId = searchParams.get('edit');
-
-  const vehicleToEdit = editVehicleId ? vehicles?.find(v => v.id === editVehicleId) : undefined;
-  const isEditing = !!vehicleToEdit;
+  const [isOpen, setIsOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [vehicleToEdit, setVehicleToEdit] = useState<Vehicle | undefined>(undefined);
 
   const [createState, createAction] = useFormState(createVehicleAction, { message: '', errors: {} });
-  const [updateState, updateAction] = useFormState(updateVehicleAction.bind(null, editVehicleId || ''), { message: '', errors: {} });
+  const [updateState, updateAction] = useFormState(updateVehicleAction, { message: '', errors: {} });
+
+  useEffect(() => {
+    const showDialog = searchParams.get('showDialog') === 'true';
+    const editId = searchParams.get('edit');
+
+    if (showDialog) {
+      setIsOpen(true);
+      if (editId) {
+        setIsEditing(true);
+        setVehicleToEdit(vehiclesData?.find(v => v.id === editId));
+      } else {
+        setIsEditing(false);
+        setVehicleToEdit(undefined);
+      }
+    } else {
+      setIsOpen(false);
+    }
+  }, [searchParams, vehiclesData]);
   
   const handleOpenChange = (open: boolean) => {
     if (!open) {
       router.back();
     }
+    setIsOpen(open);
   };
-
-  useEffect(() => {
-    // If the form submission is successful (no errors and no message), close the dialog.
-    if (!createState.errors && !createState.message && showDialog && !isEditing) {
-        handleOpenChange(false);
-    }
-    if (!updateState.errors && !updateState.message && showDialog && isEditing) {
-        handleOpenChange(false);
-    }
-  }, [createState, updateState]);
   
+  const formAction = isEditing ? updateAction.bind(null, vehicleToEdit?.id || '') : createAction;
+  const initialState = isEditing ? updateState : createState;
+
   return (
     <>
       {React.cloneElement(children as React.ReactElement, {
         onClick: () => router.push('?showDialog=true'),
       })}
-      <Dialog open={showDialog} onOpenChange={handleOpenChange}>
+      <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogContent className="sm:max-w-[625px]">
           <DialogHeader>
             <DialogTitle>{isEditing ? 'Edit Vehicle' : 'Add New Vehicle'}</DialogTitle>
@@ -152,9 +180,10 @@ export function VehicleDialog({ children, vehicles }: { children: React.ReactNod
             </DialogDescription>
           </DialogHeader>
           <VehicleForm
-            formAction={isEditing ? updateAction : createAction}
-            initialState={isEditing ? updateState : createState}
+            formAction={formAction}
+            initialState={initialState}
             vehicle={vehicleToEdit}
+            onClose={() => handleOpenChange(false)}
           />
         </DialogContent>
       </Dialog>
