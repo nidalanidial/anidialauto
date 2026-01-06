@@ -1,3 +1,4 @@
+
 import {
   SidebarProvider,
   Sidebar,
@@ -11,6 +12,14 @@ import { Logo } from '@/components/icons';
 import { MainNav } from '@/components/main-nav';
 import { UserNav } from '@/components/user-nav';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+
+// Fallback Example: Dynamically import UserNav with SSR disabled
+// const DynamicUserNav = dynamic(() => import('@/components/user-nav').then(mod => mod.UserNav), {
+//   ssr: false,
+//   loading: () => <Skeleton className="h-9 w-9 rounded-full" />,
+// });
 
 export default function DashboardLayout({
   children,
@@ -42,6 +51,7 @@ export default function DashboardLayout({
           </div>
           <div className="ml-auto flex items-center gap-4">
             <UserNav />
+            {/* <DynamicUserNav />  <- Use this instead of <UserNav /> if you choose the fallback */}
           </div>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
