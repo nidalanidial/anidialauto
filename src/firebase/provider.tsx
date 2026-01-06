@@ -1,59 +1,55 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useMemo, type ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { Auth, User, onAuthStateChanged } from 'firebase/auth';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { initializeFirebase } from '.'; // Use the barrel file
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
-// Define the shape of the context state
+// 1. Define the shape of the context state
 export interface FirebaseContextState {
   app: FirebaseApp;
   auth: Auth;
   firestore: Firestore;
 }
 
-// Define the shape of the auth hook's return value
 interface AuthState {
   user: User | null;
   isLoading: boolean;
   error: Error | null;
 }
 
-// Create the context
+// 2. Create the contexts with an 'undefined' initial value
 const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
 const AuthContext = createContext<AuthState | undefined>(undefined);
 
-/**
- * Provider component that makes Firebase services available to the rest of the app.
- */
+
+// 3. Create a single, top-level Provider component
 export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [services, setServices] = useState<FirebaseContextState | null>(null);
 
   useEffect(() => {
-    // Initialize firebase and set it in state, this will only run on the client.
+    // Initialize services only on the client-side
     setServices(initializeFirebase());
   }, []);
 
-  // Don't render children until firebase is initialized
+  // While services are initializing, don't render children who might need them.
   if (!services) {
-    return null;
+    return null; 
   }
   
+  // Once services are ready, provide them to the rest of the app.
   return (
     <FirebaseContext.Provider value={services}>
-      {children}
-      <FirebaseErrorListener />
+      <AuthProvider>{children}</AuthProvider>
     </FirebaseContext.Provider>
   );
 }
 
-/**
- * Provider specifically for authentication state.
- */
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const firebaseContext = useContext(FirebaseContext);
+// AuthProvider now becomes a child component that assumes FirebaseContext is available
+function AuthProvider({ children }: { children: ReactNode }) {
+  const { auth } = useFirebase(); // This will now safely get the auth instance
   
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
@@ -62,32 +58,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-     if (!firebaseContext) {
-      // Firebase services are not ready yet.
-      return;
-    }
-    const { auth } = firebaseContext;
     const unsubscribe = onAuthStateChanged(
       auth,
-      (user) => {
-        setAuthState({ user, isLoading: false, error: null });
-      },
-      (error) => {
-        setAuthState({ user: null, isLoading: false, error });
-      }
+      (user) => setAuthState({ user, isLoading: false, error: null }),
+      (error) => setAuthState({ user: null, isLoading: false, error })
     );
     return () => unsubscribe();
-  }, [firebaseContext]);
+  }, [auth]);
 
   return (
-    <AuthContext.Provider value={authState}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={authState}>
+      {children}
+      <FirebaseErrorListener/>
+    </AuthContext.Provider>
   );
 }
 
-/**
- * Hook to access the core Firebase service instances (app, auth, firestore).
- * Throws an error if used outside of a FirebaseProvider.
- */
+
+// 4. Update the hooks to provide a clearer error message
 export function useFirebase() {
   const context = useContext(FirebaseContext);
   if (context === undefined) {
@@ -96,14 +84,10 @@ export function useFirebase() {
   return context;
 }
 
-/**
- * Hook to access the Firebase authentication state (user, isLoading, error).
- * Throws an error if used outside of an AuthProvider.
- */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error('useAuth must be used within an AuthProvider, which is nested in FirebaseProvider');
   }
   return context;
 }
